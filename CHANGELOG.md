@@ -1,22 +1,15 @@
 # Changelog
 
-## [6.2] - 07 November 2025
+## [6.4] - 09 April 2025
 
-Versi ini berfokus pada peningkatan keandalan dan konsistensi fitur **"Cari Jawaban"** pada forum diskusi, serta penyempurnaan UI/UX secara keseluruhan.
-
-### 🚀 Fitur dan Peningkatan Baru
-
-* **Peningkatan Cakupan Tombol "Cari Jawaban"**
-    * Tombol **"Cari Jawaban"** sekarang muncul dan berfungsi pada **seluruh postingan diskusi**, baik itu balasan dari Dosen maupun Mahasiswa. (Sebelumnya hanya Dosen).
-
-### 🐛 Perbaikan Keandalan & UX (Fixes & Reliability)
-
-* **Perbaikan Konsistensi Kemunculan Tombol Forum (SPA Fix):**
-    * Memperbaiki masalah di mana tombol **"Cari Jawaban"** tidak muncul secara otomatis setelah navigasi antar halaman diskusi (*Single Page Application* / SPA) dan seringkali memerlukan *refresh* browser.
-    * Solusi diimplementasikan menggunakan teknik **Polling Berbasis Elemen** yang secara sabar menunggu elemen UI MENTARI dimuat, memastikan kemunculan tombol yang 100% andal.
-
-* **Perbaikan UX Penyalinan Saran Pertanyaan:**
-    * Memperbaiki *bug* di mana teks "Copy" ikut tersalin saat pengguna mengklik tombol *Copy* pada saran pertanyaan. Kini, hanya teks pertanyaan yang disalin.
-
-* **Perapian Tampilan Jawaban Gemini:**
-    * Memperbaiki format *output* jawaban dari Gemini AI agar terlihat rapi dan tidak padat dengan menerapkan CSS `white-space: pre-line;` untuk menampilkan pemisah paragraf yang jelas.
+- Add theme management system (dark/light/auto) to token.js
+- Inject full light-mode CSS override block via mentari-light class
+- Enhanced glassmorphism (blur 32px, multi-layer shadows, inner glow)
+- Redesign showForceUpdatePopup() with animated liquid glass card
+- Redesign version info banner with new update-detail-card panel
+- Add theme selector card in Settings tab with dark/light/auto buttons
+- Wire setMentariTheme() to theme buttons via data-theme-btn attribute
+- Update gemini.js chatbot container with improved glassmorphism
+- Add body.mentari-chatbot-light overrides + syncChatbotTheme() sync
+- Full liquid glass redesign of apiKeyManager.js popups
+- Clean up inline styles from popup HTML into CSS classes

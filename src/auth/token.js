@@ -1,4 +1,4 @@
-console.log('Token.js sedang dijalankan!');
+console.log("Token.js sedang dijalankan!");
 
 // Inisialisasi UI dan logic token
 (function () {
@@ -6,141 +6,158 @@ console.log('Token.js sedang dijalankan!');
   let isHandlingCourseApiRequest = false;
   let courseDataList = [];
   let userInfo = null;
-  let lecturerNotifications = getFromLocalStorage('mentari_lecturer_notifications') || [];
-
+  let lecturerNotifications =
+    getFromLocalStorage("mentari_lecturer_notifications") || [];
 
   const STORAGE_KEYS = {
-    AUTH_TOKEN: 'mentari_auth_token',
-    USER_INFO: 'mentari_user_info',
-    COURSE_DATA: 'mentari_course_data',
-    LAST_UPDATE: 'mentari_last_update',
-    STUDENT_GROUPS: 'mentari_student_groups',
-    ACTIVATION_KEY: 'mentariUserKey',
+    AUTH_TOKEN: "mentari_auth_token",
+    USER_INFO: "mentari_user_info",
+    COURSE_DATA: "mentari_course_data",
+    LAST_UPDATE: "mentari_last_update",
+    STUDENT_GROUPS: "mentari_student_groups",
+    ACTIVATION_KEY: "mentariUserKey",
   };
 
   // ============================================================
   // THEME MANAGEMENT  –  'dark' | 'light' | 'auto'
   // ============================================================
-  const THEME_KEY = 'mentari_theme';
-  const DEFAULT_THEME = 'dark';
+  const THEME_KEY = "mentari_theme";
+  const DEFAULT_THEME = "dark";
 
   function _mmGetEffectiveTheme() {
     const pref = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
-    if (pref === 'auto') {
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : DEFAULT_THEME;
+    if (pref === "auto") {
+      return window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : DEFAULT_THEME;
     }
     return pref;
   }
 
   function applyMentariTheme() {
     const theme = _mmGetEffectiveTheme();
-    const popup = document.getElementById('token-runner-popup');
+    const popup = document.getElementById("token-runner-popup");
     if (!popup) return;
-    popup.classList.remove('mentari-light', 'mentari-dark');
-    popup.classList.add('mentari-' + theme);
+    popup.classList.remove("mentari-light", "mentari-dark");
+    popup.classList.add("mentari-" + theme);
   }
 
   function setMentariTheme(newTheme) {
     localStorage.setItem(THEME_KEY, newTheme);
     applyMentariTheme();
-    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-      btn.classList.toggle('theme-btn-active', btn.dataset.themeBtn === newTheme);
+    document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+      btn.classList.toggle(
+        "theme-btn-active",
+        btn.dataset.themeBtn === newTheme,
+      );
     });
   }
 
   // Keep theme in sync when the OS preference changes
-  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-    if ((localStorage.getItem(THEME_KEY) || DEFAULT_THEME) === 'auto') applyMentariTheme();
-  });
+  window
+    .matchMedia("(prefers-color-scheme: light)")
+    .addEventListener("change", () => {
+      if ((localStorage.getItem(THEME_KEY) || DEFAULT_THEME) === "auto")
+        applyMentariTheme();
+    });
 
   async function checkForNotificationUpdate() {
     try {
-        let localVersion = '0.0.0';
-        if (typeof window.mentariModVersion !== 'undefined') {
-            localVersion = window.mentariModVersion;
-        } else {
-            const tokenScriptElement = document.getElementById('mentari-mod-token-script');
-            if (tokenScriptElement && tokenScriptElement.dataset.version) {
-                localVersion = tokenScriptElement.dataset.version;
-            }
+      let localVersion = "0.0.0";
+      if (typeof window.mentariModVersion !== "undefined") {
+        localVersion = window.mentariModVersion;
+      } else {
+        const tokenScriptElement = document.getElementById(
+          "mentari-mod-token-script",
+        );
+        if (tokenScriptElement && tokenScriptElement.dataset.version) {
+          localVersion = tokenScriptElement.dataset.version;
         }
-      
-        const manifestUrl = 'https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/manifest.json?_=' + new Date().getTime();
-        const manifestResponse = await fetch(manifestUrl);
-        const remoteManifest = await manifestResponse.json();
-        const latestVersion = remoteManifest.version;
+      }
 
-        const isOutdated = (local, ref) => {
-            if (!local || !ref) return false;
-            const partsLocal = local.split('.').map(Number);
-            const partsRef = ref.split('.').map(Number);
-            const len = Math.max(partsLocal.length, partsRef.length);
-            for (let i = 0; i < len; i++) {
-                const p1 = partsLocal[i] || 0;
-                const p2 = partsRef[i] || 0;
-                if (p1 < p2) return true;
-                if (p1 > p2) return false;
-            }
-            return false;
-        };
+      const manifestUrl =
+        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/manifest.json?_=" +
+        new Date().getTime();
+      const manifestResponse = await fetch(manifestUrl);
+      const remoteManifest = await manifestResponse.json();
+      const latestVersion = remoteManifest.version;
 
-        if (isOutdated(localVersion, latestVersion)) {
-            return { updateAvailable: latestVersion };
+      const isOutdated = (local, ref) => {
+        if (!local || !ref) return false;
+        const partsLocal = local.split(".").map(Number);
+        const partsRef = ref.split(".").map(Number);
+        const len = Math.max(partsLocal.length, partsRef.length);
+        for (let i = 0; i < len; i++) {
+          const p1 = partsLocal[i] || 0;
+          const p2 = partsRef[i] || 0;
+          if (p1 < p2) return true;
+          if (p1 > p2) return false;
         }
+        return false;
+      };
 
+      if (isOutdated(localVersion, latestVersion)) {
+        return { updateAvailable: latestVersion };
+      }
     } catch (error) {
-      console.error('[Token.js] Gagal memeriksa pembaruan notifikasi:', error);
+      console.error("[Token.js] Gagal memeriksa pembaruan notifikasi:", error);
     }
     return { updateAvailable: null };
   }
 
   async function performExtensionKillSwitchCheck() {
-      if (typeof window.mentariModVersion !== 'undefined') {
-          return true;
-      }
-
-      try {
-          const versionInfoUrl = 'https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/version_info.json?_=' + new Date().getTime();
-          const versionResponse = await fetch(versionInfoUrl);
-          if (!versionResponse.ok) return true;
-          
-          const versionInfo = await versionResponse.json();
-          const minVersion = versionInfo.min_version;
-
-          const tokenScriptElement = document.getElementById('mentari-mod-token-script');
-          const localVersion = tokenScriptElement ? tokenScriptElement.dataset.version : '0.0.0';
-
-          const isOutdated = (local, ref) => {
-              const partsLocal = local.split('.').map(Number);
-              const partsRef = ref.split('.').map(Number);
-              const len = Math.max(partsLocal.length, partsRef.length);
-              for (let i = 0; i < len; i++) {
-                  const p1 = partsLocal[i] || 0;
-                  const p2 = partsRef[i] || 0;
-                  if (p1 < p2) return true;
-                  if (p1 > p2) return false;
-              }
-              return false;
-          };
-
-          if (isOutdated(localVersion, minVersion)) {
-              showForceUpdatePopup();
-              return false;
-          }
-      } catch (error) {
-          console.error('[Token.js] Gagal memeriksa kill switch ekstensi:', error);
-      }
+    if (typeof window.mentariModVersion !== "undefined") {
       return true;
+    }
+
+    try {
+      const versionInfoUrl =
+        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/version_info.json?_=" +
+        new Date().getTime();
+      const versionResponse = await fetch(versionInfoUrl);
+      if (!versionResponse.ok) return true;
+
+      const versionInfo = await versionResponse.json();
+      const minVersion = versionInfo.min_version;
+
+      const tokenScriptElement = document.getElementById(
+        "mentari-mod-token-script",
+      );
+      const localVersion = tokenScriptElement
+        ? tokenScriptElement.dataset.version
+        : "0.0.0";
+
+      const isOutdated = (local, ref) => {
+        const partsLocal = local.split(".").map(Number);
+        const partsRef = ref.split(".").map(Number);
+        const len = Math.max(partsLocal.length, partsRef.length);
+        for (let i = 0; i < len; i++) {
+          const p1 = partsLocal[i] || 0;
+          const p2 = partsRef[i] || 0;
+          if (p1 < p2) return true;
+          if (p1 > p2) return false;
+        }
+        return false;
+      };
+
+      if (isOutdated(localVersion, minVersion)) {
+        showForceUpdatePopup();
+        return false;
+      }
+    } catch (error) {
+      console.error("[Token.js] Gagal memeriksa kill switch ekstensi:", error);
+    }
+    return true;
   }
-  
+
   function showForceUpdatePopup() {
-    const existingPopup = document.getElementById('token-runner-popup');
+    const existingPopup = document.getElementById("token-runner-popup");
     if (existingPopup) existingPopup.remove();
 
     // Inject liquid-glass force-update styles
-    if (!document.getElementById('mm-force-update-styles')) {
-      const s = document.createElement('style');
-      s.id = 'mm-force-update-styles';
+    if (!document.getElementById("mm-force-update-styles")) {
+      const s = document.createElement("style");
+      s.id = "mm-force-update-styles";
       s.textContent = `
         @keyframes mm-fuOverlayIn { from { opacity:0 } to { opacity:1 } }
         @keyframes mm-fuCardIn    { from { opacity:0; transform:translateY(28px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
@@ -203,8 +220,8 @@ console.log('Token.js sedang dijalankan!');
       document.head.appendChild(s);
     }
 
-    const overlay = document.createElement('div');
-    overlay.id = 'mm-force-update-overlay';
+    const overlay = document.createElement("div");
+    overlay.id = "mm-force-update-overlay";
     overlay.innerHTML = `
       <div id="mm-force-update-card">
         <div class="fu-icon"><span role="img" aria-label="Warning">⚠️</span></div>
@@ -217,9 +234,9 @@ console.log('Token.js sedang dijalankan!');
     `;
     document.body.appendChild(overlay);
   }
-  
+
   function createConfirmationModal() {
-    if (document.getElementById('custom-confirm-modal')) return
+    if (document.getElementById("custom-confirm-modal")) return;
 
     const modalHTML = `
       <div id="custom-confirm-overlay" class="custom-confirm-overlay"></div>
@@ -235,51 +252,53 @@ console.log('Token.js sedang dijalankan!');
           <button id="custom-confirm-ok" class="custom-confirm-btn custom-confirm-btn-ok">Hapus</button>
         </div>
       </div>
-    `
+    `;
 
-    const modalContainer = document.createElement('div')
-    modalContainer.id = 'custom-confirm-modal'
-    modalContainer.innerHTML = modalHTML
-    document.body.appendChild(modalContainer)
+    const modalContainer = document.createElement("div");
+    modalContainer.id = "custom-confirm-modal";
+    modalContainer.innerHTML = modalHTML;
+    document.body.appendChild(modalContainer);
 
-    const modal = document.getElementById('custom-confirm-modal')
-    const cancelBtn = document.getElementById('custom-confirm-cancel')
-    const overlay = document.getElementById('custom-confirm-overlay')
+    const modal = document.getElementById("custom-confirm-modal");
+    const cancelBtn = document.getElementById("custom-confirm-cancel");
+    const overlay = document.getElementById("custom-confirm-overlay");
 
-    const hideModal = () => modal.classList.remove('visible')
+    const hideModal = () => modal.classList.remove("visible");
 
-    cancelBtn.onclick = hideModal
-    overlay.onclick = hideModal
+    cancelBtn.onclick = hideModal;
+    overlay.onclick = hideModal;
   }
 
   function showConfirmationDialog(message, onConfirm) {
-    const modal = document.getElementById('custom-confirm-modal')
-    const messageEl = document.getElementById('custom-confirm-message')
-    const confirmBtn = document.getElementById('custom-confirm-ok')
+    const modal = document.getElementById("custom-confirm-modal");
+    const messageEl = document.getElementById("custom-confirm-message");
+    const confirmBtn = document.getElementById("custom-confirm-ok");
 
     if (!modal || !messageEl || !confirmBtn) {
-      if (confirm(message.replace(/<br\s*\/?>/gi, '\n'))) {
-        onConfirm()
+      if (confirm(message.replace(/<br\s*\/?>/gi, "\n"))) {
+        onConfirm();
       }
-      return
+      return;
     }
 
-    messageEl.innerHTML = message
-    modal.classList.add('visible')
+    messageEl.innerHTML = message;
+    modal.classList.add("visible");
 
-    confirmBtn.replaceWith(confirmBtn.cloneNode(true))
-    document.getElementById('custom-confirm-ok').addEventListener('click', () => {
-      onConfirm()
-      modal.classList.remove('visible')
-    })
+    confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+    document
+      .getElementById("custom-confirm-ok")
+      .addEventListener("click", () => {
+        onConfirm();
+        modal.classList.remove("visible");
+      });
   }
 
   function injectNotesUI() {
-    if (document.getElementById('catatan-mentari-container')) {
+    if (document.getElementById("catatan-mentari-container")) {
       document
-        .getElementById('catatan-mentari-container')
-        .scrollIntoView({ behavior: 'smooth', block: 'center' })
-      return
+        .getElementById("catatan-mentari-container")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
     }
 
     const cssRules = `
@@ -287,143 +306,148 @@ console.log('Token.js sedang dijalankan!');
         #catatan-mentari-container h3 { margin-top: 0; color: #f0f0f0; border-bottom: 1px solid #444; padding-bottom: 10px; }
         #catatan-mentari-textarea { width: 100%; min-height: 120px; box-sizing: border-box; background-color: #1e1e1e; color: #f0f0f0; border: 1px solid #555; border-radius: 4px; padding: 10px; font-size: 14px; margin-bottom: 10px; }
         #catatan-mentari-simpan-btn { background-color: #0070f3; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-    `
-    const styleElement = document.createElement('style')
-    styleElement.id = 'catatan-mentari-styles'
+    `;
+    const styleElement = document.createElement("style");
+    styleElement.id = "catatan-mentari-styles";
     if (!document.getElementById(styleElement.id)) {
-      document.head.appendChild(styleElement)
+      document.head.appendChild(styleElement);
     }
-    styleElement.textContent = cssRules
+    styleElement.textContent = cssRules;
 
-    const mainContentArea = document.querySelector('h6.MuiTypography-subtitle1')
+    const mainContentArea = document.querySelector(
+      "h6.MuiTypography-subtitle1",
+    );
     if (!mainContentArea) {
       showCustomAlert(
-        'Judul mata kuliah tidak ditemukan. Pastikan Anda berada di halaman utama sebuah mata kuliah.',
-        'error'
-      )
-      return
+        "Judul mata kuliah tidak ditemukan. Pastikan Anda berada di halaman utama sebuah mata kuliah.",
+        "error",
+      );
+      return;
     }
 
-    const noteContainer = document.createElement('div')
-    noteContainer.id = 'catatan-mentari-container'
+    const noteContainer = document.createElement("div");
+    noteContainer.id = "catatan-mentari-container";
     noteContainer.innerHTML = `
         <h3>Catatan Pribadi untuk Mata Kuliah Ini</h3>
         <textarea id="catatan-mentari-textarea" placeholder="Tulis apapun di sini..."></textarea>
         <button id="catatan-mentari-simpan-btn">Simpan Catatan</button>
         <span id="simpan-status" style="margin-left: 10px; color: #2ecc71;"></span>
-    `
+    `;
 
     mainContentArea.parentNode.insertBefore(
       noteContainer,
-      mainContentArea.nextSibling
-    )
+      mainContentArea.nextSibling,
+    );
 
-    const noteTextarea = document.getElementById('catatan-mentari-textarea')
-    const saveButton = document.getElementById('catatan-mentari-simpan-btn')
-    const saveStatus = document.getElementById('simpan-status')
-    const courseTitle = mainContentArea.textContent.trim()
-    const storageKey = 'catatan_mentari_' + courseTitle
+    const noteTextarea = document.getElementById("catatan-mentari-textarea");
+    const saveButton = document.getElementById("catatan-mentari-simpan-btn");
+    const saveStatus = document.getElementById("simpan-status");
+    const courseTitle = mainContentArea.textContent.trim();
+    const storageKey = "catatan_mentari_" + courseTitle;
 
     function loadCatatan() {
-      const savedNote = localStorage.getItem(storageKey)
+      const savedNote = localStorage.getItem(storageKey);
       if (savedNote) {
-        noteTextarea.value = savedNote
+        noteTextarea.value = savedNote;
       }
     }
 
-    saveButton.addEventListener('click', function () {
-      const catatanTeks = noteTextarea.value
-      localStorage.setItem(storageKey, catatanTeks)
+    saveButton.addEventListener("click", function () {
+      const catatanTeks = noteTextarea.value;
+      localStorage.setItem(storageKey, catatanTeks);
 
-      saveStatus.textContent = 'Tersimpan!'
+      saveStatus.textContent = "Tersimpan!";
       setTimeout(() => {
-        saveStatus.textContent = ''
-      }, 2000)
-    })
+        saveStatus.textContent = "";
+      }, 2000);
+    });
 
-    loadCatatan()
+    loadCatatan();
   }
 
   function saveToLocalStorage(key, data) {
     try {
-      localStorage.setItem(key, JSON.stringify(data))
+      localStorage.setItem(key, JSON.stringify(data));
     } catch (error) {
-      console.error(`Error menyimpan data ke ${key}:`, error)
+      console.error(`Error menyimpan data ke ${key}:`, error);
     }
   }
 
   function getFromLocalStorage(key) {
     try {
-      const data = localStorage.getItem(key)
-      return data ? JSON.parse(data) : null
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : null;
     } catch (error) {
-      console.error(`Error mengambil data dari ${key}:`, error)
-      return null
+      console.error(`Error mengambil data dari ${key}:`, error);
+      return null;
     }
   }
 
   window.refreshAndTrack = function () {
-    clearCacheData()
-    authToken = null
-    userInfo = null
-    courseDataList = []
-    checkStorages()
-    fetchCoursesListAndDetails(true)
-  }
+    clearCacheData();
+    authToken = null;
+    userInfo = null;
+    courseDataList = [];
+    checkStorages();
+    fetchCoursesListAndDetails(true);
+  };
 
-  function showCustomAlert(message, type = 'error', duration = 5000) {
-    const existingAlert = document.getElementById('custom-alert-mentari')
+  function showCustomAlert(message, type = "error", duration = 5000) {
+    const existingAlert = document.getElementById("custom-alert-mentari");
     if (existingAlert) {
-      existingAlert.remove()
+      existingAlert.remove();
     }
 
-    const alertElement = document.createElement('div')
-    alertElement.id = 'custom-alert-mentari'
-    alertElement.className = `custom-alert-mentari ${type}`
+    const alertElement = document.createElement("div");
+    alertElement.id = "custom-alert-mentari";
+    alertElement.className = `custom-alert-mentari ${type}`;
 
     const icons = {
       error: `<svg fill="#e74c3c" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10,10-4.48,10-10S17.52,2,12,2Zm1,15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>`,
       success: `<svg fill="#2ecc71" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10,10-4.48,10-10S17.52,2,12,2Zm-2,15-5-5,1.41-1.41L10,14.17l7.59-7.59L19,8l-9,9Z"/></svg>`,
-    }
+    };
 
     alertElement.innerHTML = `
-    <div class="alert-icon">${icons[type] || ''}</div>
+    <div class="alert-icon">${icons[type] || ""}</div>
     <div class="alert-message">${message}</div>
     <button class="alert-close-btn">&times;</button>
-  `
+  `;
 
-    document.body.appendChild(alertElement)
+    document.body.appendChild(alertElement);
 
     const removeAlert = () => {
-      alertElement.classList.add('fade-out')
+      alertElement.classList.add("fade-out");
       setTimeout(() => {
-        if (alertElement) alertElement.remove()
-      }, 300)
-    }
+        if (alertElement) alertElement.remove();
+      }, 300);
+    };
 
-    const timeoutId = setTimeout(removeAlert, duration)
+    const timeoutId = setTimeout(removeAlert, duration);
 
-    alertElement.querySelector('.alert-close-btn').addEventListener('click', () => {
-      clearTimeout(timeoutId)
-      removeAlert()
-    })
+    alertElement
+      .querySelector(".alert-close-btn")
+      .addEventListener("click", () => {
+        clearTimeout(timeoutId);
+        removeAlert();
+      });
   }
 
   function createPopupUI() {
-    if (document.getElementById('token-runner-popup')) return
-    const fontLink = document.createElement('link');
-    fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
-    fontLink.rel = 'stylesheet';
+    if (document.getElementById("token-runner-popup")) return;
+    const fontLink = document.createElement("link");
+    fontLink.href =
+      "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap";
+    fontLink.rel = "stylesheet";
     document.head.appendChild(fontLink);
 
-    let script = document.createElement('script')
-    script.src = 'https://kit.fontawesome.com/f59e2d85df.js'
-    script.crossOrigin = 'anonymous'
-    document.head.appendChild(script)
+    let script = document.createElement("script");
+    script.src = "https://kit.fontawesome.com/f59e2d85df.js";
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
 
-    const popup = document.createElement('div')
-    popup.id = 'token-runner-popup'
-    popup.className = 'collapsed'
+    const popup = document.createElement("div");
+    popup.id = "token-runner-popup";
+    popup.className = "collapsed";
     popup.innerHTML = `
     <div class="popup-toggle" id="popup-toggle">
       <img src="https://github.com/tonybaloney/vscode-pets/blob/main/media/zappy/yellow_idle_8fps.gif?raw=true" alt="Mentaru" />
@@ -484,7 +508,7 @@ console.log('Token.js sedang dijalankan!');
   `;
 
     (function addSkeletonLoaderStyles() {
-      const style = document.createElement('style');
+      const style = document.createElement("style");
       style.textContent = `
         .skeleton {
           background: linear-gradient(110deg, rgba(255, 255, 255, 0.05) 8%, rgba(255, 255, 255, 0.1) 18%, rgba(255, 255, 255, 0.05) 33%);
@@ -501,10 +525,13 @@ console.log('Token.js sedang dijalankan!');
     function showSkeletonLoading(containerId, count = 4) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      container.innerHTML = Array.from({ length: count }, () => `<div class="skeleton skeleton-card"></div>`).join('');
+      container.innerHTML = Array.from(
+        { length: count },
+        () => `<div class="skeleton skeleton-card"></div>`,
+      ).join("");
     }
 
-    showSkeletonLoading('forum-list');
+    showSkeletonLoading("forum-list");
 
     const commonStyles = `
 .version-info-banner {
@@ -629,7 +656,7 @@ console.log('Token.js sedang dijalankan!');
         .slider.round:before { border-radius: 50%; }
     `;
 
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = `
         #token-runner-popup {
             position: fixed;
@@ -1460,37 +1487,46 @@ console.log('Token.js sedang dijalankan!');
     applyMentariTheme();
 
     (function enableTabGradients() {
-      const tabs = document.querySelector('.token-tabs');
+      const tabs = document.querySelector(".token-tabs");
       if (!tabs) return;
-      
+
       function updateGradient() {
         const maxScrollLeft = tabs.scrollWidth - tabs.clientWidth;
-        tabs.classList.toggle('show-left', tabs.scrollLeft > 5);
-        tabs.classList.toggle('show-right', tabs.scrollLeft < maxScrollLeft - 5);
+        tabs.classList.toggle("show-left", tabs.scrollLeft > 5);
+        tabs.classList.toggle(
+          "show-right",
+          tabs.scrollLeft < maxScrollLeft - 5,
+        );
       }
-      
+
       updateGradient();
-      tabs.addEventListener('scroll', updateGradient);
-      window.addEventListener('resize', updateGradient);
+      tabs.addEventListener("scroll", updateGradient);
+      window.addEventListener("resize", updateGradient);
     })();
 
     (function enableDragScroll() {
-      const tabs = document.querySelector('.token-tabs');
+      const tabs = document.querySelector(".token-tabs");
       if (!tabs) return;
-      
+
       let isDown = false;
       let startX;
       let scrollLeft;
 
-      tabs.addEventListener('mousedown', (e) => {
+      tabs.addEventListener("mousedown", (e) => {
         isDown = true;
         startX = e.pageX - tabs.offsetLeft;
         scrollLeft = tabs.scrollLeft;
-        tabs.style.cursor = 'grabbing';
+        tabs.style.cursor = "grabbing";
       });
-      tabs.addEventListener('mouseleave', () => { isDown = false; tabs.style.cursor = 'grab'; });
-      tabs.addEventListener('mouseup', () => { isDown = false; tabs.style.cursor = 'grab'; });
-      tabs.addEventListener('mousemove', (e) => {
+      tabs.addEventListener("mouseleave", () => {
+        isDown = false;
+        tabs.style.cursor = "grab";
+      });
+      tabs.addEventListener("mouseup", () => {
+        isDown = false;
+        tabs.style.cursor = "grab";
+      });
+      tabs.addEventListener("mousemove", (e) => {
         if (!isDown) return;
         e.preventDefault();
         const x = e.pageX - tabs.offsetLeft;
@@ -1499,35 +1535,39 @@ console.log('Token.js sedang dijalankan!');
       });
     })();
 
-    document.getElementById('add-notes-section-btn').addEventListener('click', injectNotesUI);
-    
-    function refreshAndTrackWithLoading() {
-      const loadingBar = document.querySelector('.token-loading-bar');
-      loadingBar.classList.add('active');
+    document
+      .getElementById("add-notes-section-btn")
+      .addEventListener("click", injectNotesUI);
 
-      if (typeof window.refreshAndTrack === 'function') {
+    function refreshAndTrackWithLoading() {
+      const loadingBar = document.querySelector(".token-loading-bar");
+      loadingBar.classList.add("active");
+
+      if (typeof window.refreshAndTrack === "function") {
         const result = window.refreshAndTrack();
-        if (result && typeof result.then === 'function') {
+        if (result && typeof result.then === "function") {
           result.finally(() => {
-            setTimeout(() => loadingBar.classList.remove('active'), 500);
+            setTimeout(() => loadingBar.classList.remove("active"), 500);
           });
         } else {
-          setTimeout(() => loadingBar.classList.remove('active'), 1500);
+          setTimeout(() => loadingBar.classList.remove("active"), 1500);
         }
       } else {
-        setTimeout(() => loadingBar.classList.remove('active'), 1500);
+        setTimeout(() => loadingBar.classList.remove("active"), 1500);
       }
     }
 
-    let isDragging = false, offsetX = 0, offsetY = 0;
-    const header = popup.querySelector('.popup-header');
+    let isDragging = false,
+      offsetX = 0,
+      offsetY = 0;
+    const header = popup.querySelector(".popup-header");
 
     function startDrag(clientX, clientY) {
-      if (popup.classList.contains('collapsed')) return;
+      if (popup.classList.contains("collapsed")) return;
       isDragging = true;
       offsetX = clientX - popup.getBoundingClientRect().left;
       offsetY = clientY - popup.getBoundingClientRect().top;
-      popup.style.transition = 'none';
+      popup.style.transition = "none";
     }
 
     function onDrag(clientX, clientY) {
@@ -1541,98 +1581,121 @@ console.log('Token.js sedang dijalankan!');
     function stopDrag() {
       if (!isDragging) return;
       isDragging = false;
-      popup.style.transition = '';
+      popup.style.transition = "";
     }
 
-    header.addEventListener('mousedown', (e) => { if (!e.target.closest('button, a')) startDrag(e.clientX, e.clientY); });
-    document.addEventListener('mousemove', (e) => onDrag(e.clientX, e.clientY));
-    document.addEventListener('mouseup', stopDrag);
-    
-    header.addEventListener('touchstart', (e) => { if (!e.target.closest('button, a')) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    document.addEventListener('touchmove', (e) => { if (isDragging) onDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    document.addEventListener('touchend', stopDrag);
+    header.addEventListener("mousedown", (e) => {
+      if (!e.target.closest("button, a")) startDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener("mousemove", (e) => onDrag(e.clientX, e.clientY));
+    document.addEventListener("mouseup", stopDrag);
 
-    const toggle = popup.querySelector('.popup-toggle');
-    toggle.addEventListener('click', (e) => {
+    header.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!e.target.closest("button, a"))
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true },
+    );
+    document.addEventListener(
+      "touchmove",
+      (e) => {
+        if (isDragging) onDrag(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true },
+    );
+    document.addEventListener("touchend", stopDrag);
+
+    const toggle = popup.querySelector(".popup-toggle");
+    toggle.addEventListener("click", (e) => {
       e.stopPropagation();
-      popup.classList.toggle('collapsed');
+      popup.classList.toggle("collapsed");
     });
 
-    document.getElementById('token-reset-btn').addEventListener('click', refreshAndTrackWithLoading);
+    document
+      .getElementById("token-reset-btn")
+      .addEventListener("click", refreshAndTrackWithLoading);
 
-    document.querySelectorAll('.token-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.token-tab').forEach((t) => t.classList.remove('active'));
-        document.querySelectorAll('.token-tab-content').forEach((c) => c.classList.remove('active'));
+    document.querySelectorAll(".token-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document
+          .querySelectorAll(".token-tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".token-tab-content")
+          .forEach((c) => c.classList.remove("active"));
 
-        tab.classList.add('active');
-        const tabId = tab.dataset.tab + '-tab';
-        document.getElementById(tabId).classList.add('active');
+        tab.classList.add("active");
+        const tabId = tab.dataset.tab + "-tab";
+        document.getElementById(tabId).classList.add("active");
       });
     });
 
     addPositionToggleToPopup();
-  applyDefaultPosition();
+    applyDefaultPosition();
   }
 
   function addPositionToggleToPopup() {
-    const popup = document.getElementById('token-runner-popup');
+    const popup = document.getElementById("token-runner-popup");
     if (!popup) return;
 
-  const positions = [
-      { bottom: '20px', right: '20px', top: 'auto', left: 'auto' },
-      { bottom: '20px', right: 'auto', top: 'auto', left: '20px' },
-      { bottom: 'auto', right: 'auto', top: '20px', left: '20px' },
-      { bottom: 'auto', right: '20px', top: '20px', left: 'auto' },
+    const positions = [
+      { bottom: "20px", right: "20px", top: "auto", left: "auto" },
+      { bottom: "20px", right: "auto", top: "auto", left: "20px" },
+      { bottom: "auto", right: "auto", top: "20px", left: "20px" },
+      { bottom: "auto", right: "20px", top: "20px", left: "auto" },
     ];
 
-    let currentPosition = parseInt(localStorage.getItem('tokenRunnerPosition') || '0');
+    let currentPosition = parseInt(
+      localStorage.getItem("tokenRunnerPosition") || "0",
+    );
 
     function applyPosition(posIndex) {
       const pos = positions[posIndex];
       Object.assign(popup.style, pos);
     }
-    
-    window.applyDefaultPosition = function() {
-        applyPosition(currentPosition);
-    }
+
+    window.applyDefaultPosition = function () {
+      applyPosition(currentPosition);
+    };
   }
 
   function toggleCollapse() {
-    const popup = document.getElementById('token-runner-popup');
+    const popup = document.getElementById("token-runner-popup");
     if (popup) {
-      popup.classList.toggle('collapsed');
+      popup.classList.toggle("collapsed");
     }
   }
 
-    function decodeToken(token) {
+  function decodeToken(token) {
     try {
       if (!token) return null;
-      if (token.startsWith('Bearer ')) token = token.substring(7);
+      if (token.startsWith("Bearer ")) token = token.substring(7);
 
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
       const payload = JSON.parse(atob(base64));
 
       return {
         token,
         payload,
-        userId: payload.id || payload.username || payload.sub || 'unknown',
-        username: payload.username || payload.name || payload.sub || 'unknown',
+        userId: payload.id || payload.username || payload.sub || "unknown",
+        username: payload.username || payload.name || payload.sub || "unknown",
         fullname:
-          payload.fullname || payload.name || payload.username || 'unknown',
-        role: payload.role || payload.roles || 'unknown',
+          payload.fullname || payload.name || payload.username || "unknown",
+        role: payload.role || payload.roles || "unknown",
         expires: payload.exp
           ? new Date(payload.exp * 1000).toLocaleString()
-          : 'unknown',
+          : "unknown",
       };
     } catch (e) {
-      console.error('Error decoding token:', e);
+      console.error("Error decoding token:", e);
       return null;
     }
   }
 
-function extractCourseCodeFromUrl(url) {
+  function extractCourseCodeFromUrl(url) {
     const courseCodeRegex =
       /\/api\/user-course\/([0-9]{5}-[0-9A-Z]+(?:-[0-9A-Z]+)?)/;
     const match = url.match(courseCodeRegex);
@@ -1652,23 +1715,21 @@ function extractCourseCodeFromUrl(url) {
   }
 
   function updateTokenUI(token, tokenInfo) {
-    const tokenTab = document.getElementById('token-data-tab');
+    const tokenTab = document.getElementById("token-data-tab");
     if (!tokenTab) return;
 
     let tokenDisplay = token;
     if (tokenDisplay && tokenDisplay.length > 40) {
       tokenDisplay =
         tokenDisplay.substring(0, 15) +
-        '...' +
+        "..." +
         tokenDisplay.substring(tokenDisplay.length - 15);
     }
 
     tokenTab.innerHTML = `
       <div class="token-info-section">
         <h4>Bearer Token</h4>
-        <p><span class="token-value">${
-          tokenDisplay || 'Tidak ditemukan'
-        }</span>
+        <p><span class="token-value">${tokenDisplay || "Tidak ditemukan"}</span>
           <button class="token-copy-btn" data-copy="${token}">Copy</button>
         </p>
       </div>
@@ -1678,12 +1739,12 @@ function extractCourseCodeFromUrl(url) {
       </div>
     `;
 
-    tokenTab.querySelectorAll('.token-copy-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const textToCopy = btn.getAttribute('data-copy');
+    tokenTab.querySelectorAll(".token-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const textToCopy = btn.getAttribute("data-copy");
         navigator.clipboard.writeText(textToCopy).then(() => {
           const originalText = btn.innerText;
-          btn.innerText = 'Copied!';
+          btn.innerText = "Copied!";
           setTimeout(() => {
             btn.innerText = originalText;
           }, 1500);
@@ -1693,11 +1754,13 @@ function extractCourseCodeFromUrl(url) {
   }
 
   function updateUserInfoUI(tokenInfo) {
-    const userInfoTab = document.getElementById('user-info-tab');
+    const userInfoTab = document.getElementById("user-info-tab");
     if (!userInfoTab || !tokenInfo) return;
 
     const userInitial = tokenInfo.fullname.charAt(0).toUpperCase();
-    const userImage = tokenInfo.foto_profil ? `<img src="${tokenInfo.foto_profil}" alt="Profile Picture">` : `<div class="user-initial">${userInitial}</div>`;
+    const userImage = tokenInfo.foto_profil
+      ? `<img src="${tokenInfo.foto_profil}" alt="Profile Picture">`
+      : `<div class="user-initial">${userInitial}</div>`;
 
     userInfoTab.innerHTML = `
       <div class="settings-grid">
@@ -1747,7 +1810,7 @@ function extractCourseCodeFromUrl(url) {
                 </div>
               </div>
               <label class="switch">
-                <input type="checkbox" id="auto-finish-quiz-toggle" ${localStorage.getItem('auto_finish_quiz') === 'true' ? 'checked' : ''}>
+                <input type="checkbox" id="auto-finish-quiz-toggle" ${localStorage.getItem("auto_finish_quiz") === "true" ? "checked" : ""}>
                 <span class="slider round"></span>
               </label>
             </div>
@@ -1760,7 +1823,7 @@ function extractCourseCodeFromUrl(url) {
                 </div>
               </div>
               <label class="switch">
-                <input type="checkbox" id="auto-fill-questionnaire-toggle" ${localStorage.getItem('auto_fill_questionnaire') === 'true' ? 'checked' : ''}>
+                <input type="checkbox" id="auto-fill-questionnaire-toggle" ${localStorage.getItem("auto_fill_questionnaire") === "true" ? "checked" : ""}>
                 <span class="slider round"></span>
               </label>
             </div>
@@ -1773,7 +1836,7 @@ function extractCourseCodeFromUrl(url) {
                 </div>
               </div>
               <label class="switch">
-                <input type="checkbox" id="gemini-toggle" ${localStorage.getItem('gemini_enabled') === 'true' ? 'checked' : ''}>
+                <input type="checkbox" id="gemini-toggle" ${localStorage.getItem("gemini_enabled") === "true" ? "checked" : ""}>
                 <span class="slider round"></span>
               </label>
             </div>
@@ -1788,13 +1851,13 @@ function extractCourseCodeFromUrl(url) {
             <div class="input-field">
               <label><i class="fas fa-adjust"></i> Pilih Mode Warna</label>
               <div class="theme-selector">
-                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='dark'?'theme-btn-active':''}" data-theme-btn="dark">
+                <button class="theme-btn ${(localStorage.getItem("mentari_theme") || "dark") === "dark" ? "theme-btn-active" : ""}" data-theme-btn="dark">
                   <i class="fas fa-moon"></i> Gelap
                 </button>
-                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='light'?'theme-btn-active':''}" data-theme-btn="light">
+                <button class="theme-btn ${(localStorage.getItem("mentari_theme") || "dark") === "light" ? "theme-btn-active" : ""}" data-theme-btn="light">
                   <i class="fas fa-sun"></i> Terang
                 </button>
-                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='auto'?'theme-btn-active':''}" data-theme-btn="auto">
+                <button class="theme-btn ${(localStorage.getItem("mentari_theme") || "dark") === "auto" ? "theme-btn-active" : ""}" data-theme-btn="auto">
                   <i class="fas fa-circle-half-stroke"></i> Otomatis
                 </button>
               </div>
@@ -1837,72 +1900,86 @@ function extractCourseCodeFromUrl(url) {
       </div>
     `;
 
-    const activationKeyInput = document.getElementById('activation-key-input');
-    const geminiApiKeyInput = document.getElementById('gemini-api-key-input');
-    const saveKeysBtn = document.getElementById('save-keys-btn');
-    const autoFinishQuizToggle = document.getElementById('auto-finish-quiz-toggle');
-    const autoFillQuestionnaireToggle = document.getElementById('auto-fill-questionnaire-toggle');
-    const geminiToggle = document.getElementById('gemini-toggle');
+    const activationKeyInput = document.getElementById("activation-key-input");
+    const geminiApiKeyInput = document.getElementById("gemini-api-key-input");
+    const saveKeysBtn = document.getElementById("save-keys-btn");
+    const autoFinishQuizToggle = document.getElementById(
+      "auto-finish-quiz-toggle",
+    );
+    const autoFillQuestionnaireToggle = document.getElementById(
+      "auto-fill-questionnaire-toggle",
+    );
+    const geminiToggle = document.getElementById("gemini-toggle");
 
-    activationKeyInput.value = localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || '';
-    const storedApiKey = localStorage.getItem('geminiApiKey');
-    geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : '';
+    activationKeyInput.value =
+      localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
+    const storedApiKey = localStorage.getItem("geminiApiKey");
+    geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : "";
 
-    saveKeysBtn.addEventListener('click', async () => {
+    saveKeysBtn.addEventListener("click", async () => {
       saveKeysBtn.disabled = true;
-      saveKeysBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memvalidasi...';
+      saveKeysBtn.innerHTML =
+        '<i class="fas fa-spinner fa-spin"></i> Memvalidasi...';
 
       const activationKey = activationKeyInput.value.trim();
       const geminiApiKey = geminiApiKeyInput.value.trim();
 
       if (activationKey) {
-          const isValid = await validateActivationKeyOnServer(activationKey);
-          if (isValid) {
-              localStorage.setItem(STORAGE_KEYS.ACTIVATION_KEY, activationKey);
-              showCustomAlert('Kunci Aktivasi berhasil divalidasi dan disimpan!', 'success');
-          } else {
-              showCustomAlert('Kunci Aktivasi tidak valid. Silakan periksa kembali.', 'error');
-              saveKeysBtn.disabled = false;
-              saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
-              return;
-          }
+        const isValid = await validateActivationKeyOnServer(activationKey);
+        if (isValid) {
+          localStorage.setItem(STORAGE_KEYS.ACTIVATION_KEY, activationKey);
+          showCustomAlert(
+            "Kunci Aktivasi berhasil divalidasi dan disimpan!",
+            "success",
+          );
+        } else {
+          showCustomAlert(
+            "Kunci Aktivasi tidak valid. Silakan periksa kembali.",
+            "error",
+          );
+          saveKeysBtn.disabled = false;
+          saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
+          return;
+        }
       }
 
       if (geminiApiKey) {
-        localStorage.setItem('geminiApiKey', btoa(geminiApiKey));
+        localStorage.setItem("geminiApiKey", btoa(geminiApiKey));
       }
-      
-      showCustomAlert('Pengaturan berhasil disimpan!', 'success');
+
+      showCustomAlert("Pengaturan berhasil disimpan!", "success");
       saveKeysBtn.disabled = false;
       saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
     });
 
-    autoFinishQuizToggle.addEventListener('change', function () {
-      localStorage.setItem('auto_finish_quiz', this.checked);
+    autoFinishQuizToggle.addEventListener("change", function () {
+      localStorage.setItem("auto_finish_quiz", this.checked);
     });
-    autoFillQuestionnaireToggle.addEventListener('change', function () {
-      localStorage.setItem('auto_fill_questionnaire', this.checked);
+    autoFillQuestionnaireToggle.addEventListener("change", function () {
+      localStorage.setItem("auto_fill_questionnaire", this.checked);
     });
-    geminiToggle.addEventListener('change', function () {
+    geminiToggle.addEventListener("change", function () {
       const isEnabled = this.checked;
-      localStorage.setItem('gemini_enabled', isEnabled);
-      const geminiPopup = document.getElementById('geminiChatbot');
-      const geminiToggleBtn = document.getElementById('geminiChatbotToggle');
+      localStorage.setItem("gemini_enabled", isEnabled);
+      const geminiPopup = document.getElementById("geminiChatbot");
+      const geminiToggleBtn = document.getElementById("geminiChatbotToggle");
       if (geminiToggleBtn) {
-        geminiToggleBtn.style.display = isEnabled ? 'flex' : 'none';
+        geminiToggleBtn.style.display = isEnabled ? "flex" : "none";
       }
       if (geminiPopup) {
-        geminiPopup.style.display = 'none';
+        geminiPopup.style.display = "none";
       }
     });
 
     // Theme selector buttons
-    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-      btn.addEventListener('click', () => setMentariTheme(btn.dataset.themeBtn));
+    document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        setMentariTheme(btn.dataset.themeBtn),
+      );
     });
   }
 
-function updateNotificationsUI() {
+  function updateNotificationsUI() {
     const notificationsTab = document.getElementById("notifications-tab");
     if (!notificationsTab) return;
 
@@ -1939,7 +2016,7 @@ function updateNotificationsUI() {
           day: "numeric",
           hour: "2-digit",
           minute: "2-digit",
-        }
+        },
       );
 
       const courseCode = notification.kode_course || "unknown-course";
@@ -1952,7 +2029,7 @@ function updateNotificationsUI() {
       const topicUrl = `https://mentari.unpam.ac.id/u-courses/${courseCode}/forum/${forumId}/topics/${topicId}#${notification.id}`;
       const notificationId = `notification-${notification.id}`;
       const isLecturer = notification.isLecturer;
-      const replierIcon = isLecturer ? 'fa-user-graduate' : 'fa-user';
+      const replierIcon = isLecturer ? "fa-user-graduate" : "fa-user";
       const replierName = notification.lecturerName;
 
       html += `
@@ -1986,9 +2063,9 @@ function updateNotificationsUI() {
             e.preventDefault();
             const href = link.getAttribute("href");
             const replyId = link.dataset.replyId;
-            
-            sessionStorage.setItem('mentariScrollToReplyId', replyId);
-            
+
+            sessionStorage.setItem("mentariScrollToReplyId", replyId);
+
             window.location.href = href;
           }
         });
@@ -1996,68 +2073,80 @@ function updateNotificationsUI() {
   }
 
   function checkAndScrollOnLoad() {
-    const targetReplyId = sessionStorage.getItem('mentariScrollToReplyId');
+    const targetReplyId = sessionStorage.getItem("mentariScrollToReplyId");
     if (!targetReplyId) return;
 
-    sessionStorage.removeItem('mentariScrollToReplyId');
+    sessionStorage.removeItem("mentariScrollToReplyId");
 
     const MAX_ATTEMPTS = 20;
     let attempts = 0;
-    
+
     const checkInterval = setInterval(() => {
-        attempts++;
-        const replyElement = document.getElementById(targetReplyId);
-        if (replyElement) {
-            clearInterval(checkInterval);
+      attempts++;
+      const replyElement = document.getElementById(targetReplyId);
+      if (replyElement) {
+        clearInterval(checkInterval);
 
-            replyElement.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
+        replyElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
 
-            replyElement.style.transition = 'background-color 1.5s ease'; 
-            replyElement.style.backgroundColor = 'rgba(255, 221, 0, 0.4)';
-            
-            setTimeout(() => {
-                replyElement.style.backgroundColor = '';
-            }, 2000);
+        replyElement.style.transition = "background-color 1.5s ease";
+        replyElement.style.backgroundColor = "rgba(255, 221, 0, 0.4)";
 
-        } else if (attempts >= MAX_ATTEMPTS) {
-            clearInterval(checkInterval);
-            console.warn(`[MENTARI MOD] Gagal menemukan balasan ID #${targetReplyId} setelah ${MAX_ATTEMPTS} kali coba.`);
-        }
+        setTimeout(() => {
+          replyElement.style.backgroundColor = "";
+        }, 2000);
+      } else if (attempts >= MAX_ATTEMPTS) {
+        clearInterval(checkInterval);
+        console.warn(
+          `[MENTARI MOD] Gagal menemukan balasan ID #${targetReplyId} setelah ${MAX_ATTEMPTS} kali coba.`,
+        );
+      }
     }, 500);
   }
-  
+
   checkAndScrollOnLoad();
 
   function processAndSortCourses(courseList) {
-    const dayOrderMap = { 'Minggu': 0, 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Jumat': 5, 'Sabtu': 6 };
+    const dayOrderMap = {
+      Minggu: 0,
+      Senin: 1,
+      Selasa: 2,
+      Rabu: 3,
+      Kamis: 4,
+      Jumat: 5,
+      Sabtu: 6,
+    };
     return courseList
-      .map(course => {
+      .map((course) => {
         if (!course || !course.data) return null;
-        const courseName = course.coursename || '';
+        const courseName = course.coursename || "";
         const dayMatch = courseName.match(/\(([^)]+)\)/);
-        const dayOfWeek = dayMatch ? dayMatch[1] : '';
+        const dayOfWeek = dayMatch ? dayMatch[1] : "";
         return { ...course, dayOfWeek, dayOrder: dayOrderMap[dayOfWeek] ?? 7 };
       })
       .filter(Boolean)
       .sort((a, b) => a.dayOrder - b.dayOrder);
   }
 
-async function updateForumUI(courseDataList) {
+  async function updateForumUI(courseDataList) {
     const processedCourses = processAndSortCourses(courseDataList);
-    const forumTab = document.getElementById('forum-data-tab');
+    const forumTab = document.getElementById("forum-data-tab");
     if (!forumTab) return;
 
-    const forumList = document.getElementById('forum-list');
+    const forumList = document.getElementById("forum-list");
     if (!forumList) return;
 
     const updateStatus = await checkForNotificationUpdate();
-    const localVersion = typeof window.mentariModVersion !== 'undefined' ? window.mentariModVersion : '6.2';
+    const localVersion =
+      typeof window.mentariModVersion !== "undefined"
+        ? window.mentariModVersion
+        : "6.4";
     const latestVersion = updateStatus ? updateStatus.updateAvailable : null;
 
-    let html = '';
+    let html = "";
 
     if (latestVersion && latestVersion !== localVersion) {
       // Update available — eye-catching banner
@@ -2107,19 +2196,24 @@ async function updateForumUI(courseDataList) {
       </a>
     </div>
     `;
-  
+
     processedCourses.forEach((courseData) => {
       const { kode_course, coursename, data } = courseData;
 
-      const validSections = data.filter(section => {
-          if (!section.sub_section) return false;
-          const forum = section.sub_section.find(sub => sub.kode_template === 'FORUM_DISKUSI' && sub.id);
-          if (!forum) return false;
-          const postTest = section.sub_section.find(sub => sub.kode_template === 'POST_TEST');
-          if (forum.completion && postTest?.completion) return false;
-          if (forum.completion && postTest && !postTest.id) return false;
-          if (forum.warningAlert?.includes('Soal forum diskusi belum tersedia')) return false;
-          return true;
+      const validSections = data.filter((section) => {
+        if (!section.sub_section) return false;
+        const forum = section.sub_section.find(
+          (sub) => sub.kode_template === "FORUM_DISKUSI" && sub.id,
+        );
+        if (!forum) return false;
+        const postTest = section.sub_section.find(
+          (sub) => sub.kode_template === "POST_TEST",
+        );
+        if (forum.completion && postTest?.completion) return false;
+        if (forum.completion && postTest && !postTest.id) return false;
+        if (forum.warningAlert?.includes("Soal forum diskusi belum tersedia"))
+          return false;
+        return true;
       });
 
       if (validSections.length === 0) return;
@@ -2141,7 +2235,7 @@ async function updateForumUI(courseDataList) {
       validSections.forEach((section, sectionIndex) => {
         const sectionId = `section-${kode_course}-${sectionIndex}`;
         const sectionUrl = `https://mentari.unpam.ac.id/u-courses/${kode_course}?accord_pertemuan=${section.kode_section}`;
-        
+
         html += `
           <div class="section-card">
             <div class="section-header" onclick="toggleSection('${sectionId}', '${courseId}')">
@@ -2158,62 +2252,92 @@ async function updateForumUI(courseDataList) {
               </div>
         `;
 
-        const materialTypes = ['BUKU_ISBN', 'VIDEO_AJAR', 'POWER_POINT', 'ARTIKEL_RISET', 'MATERI_LAINNYA'];
-        const learningMaterials = section.sub_section.filter(sub => materialTypes.includes(sub.kode_template) && sub.link);
-        const otherItems = section.sub_section.filter(sub => !materialTypes.includes(sub.kode_template));
+        const materialTypes = [
+          "BUKU_ISBN",
+          "VIDEO_AJAR",
+          "POWER_POINT",
+          "ARTIKEL_RISET",
+          "MATERI_LAINNYA",
+        ];
+        const learningMaterials = section.sub_section.filter(
+          (sub) => materialTypes.includes(sub.kode_template) && sub.link,
+        );
+        const otherItems = section.sub_section.filter(
+          (sub) => !materialTypes.includes(sub.kode_template),
+        );
 
         if (learningMaterials.length > 0) {
           html += `<div class="materials-card"><h4>Materi Pembelajaran</h4><div class="materials-list">`;
-          learningMaterials.forEach(material => {
+          learningMaterials.forEach((material) => {
             html += `
-              <a href="${material.link}" class="material-item ${material.completion ? 'completed' : 'incomplete'}" data-item-name="${material.judul}" data-item-url="${material.link}">
+              <a href="${material.link}" class="material-item ${material.completion ? "completed" : "incomplete"}" data-item-name="${material.judul}" data-item-url="${material.link}">
                 <div class="material-icon">${getMaterialIcon(material.kode_template)}</div>
                 <div class="material-details">
                   <span>${material.judul}</span>
-                  ${material.completion ? '<span class="completion-badge">Selesai</span>' : ''}
+                  ${material.completion ? '<span class="completion-badge">Selesai</span>' : ""}
                 </div>
               </a>`;
           });
           html += `</div></div>`;
         }
 
-        otherItems.forEach(item => {
-          let url = '';
-          const { kode_template, id, setting_quiz, completion, konten, warningAlert, file, judul, id_trx_course_sub_section } = item;
-          const durationText = (kode_template === 'PRE_TEST' || kode_template === 'POST_TEST') && setting_quiz?.duration && !completion
-            ? `<span class="duration-badge">${setting_quiz.duration} menit</span>`
-            : '';
-            
+        otherItems.forEach((item) => {
+          let url = "";
+          const {
+            kode_template,
+            id,
+            setting_quiz,
+            completion,
+            konten,
+            warningAlert,
+            file,
+            judul,
+            id_trx_course_sub_section,
+          } = item;
+          const durationText =
+            (kode_template === "PRE_TEST" || kode_template === "POST_TEST") &&
+            setting_quiz?.duration &&
+            !completion
+              ? `<span class="duration-badge">${setting_quiz.duration} menit</span>`
+              : "";
+
           switch (kode_template) {
-            case 'PRE_TEST':
-            case 'POST_TEST':
-              url = id ? `https://mentari.unpam.ac.id/u-courses/${kode_course}/exam/${id}` : '';
+            case "PRE_TEST":
+            case "POST_TEST":
+              url = id
+                ? `https://mentari.unpam.ac.id/u-courses/${kode_course}/exam/${id}`
+                : "";
               break;
-            case 'FORUM_DISKUSI':
-              url = id ? `https://mentari.unpam.ac.id/u-courses/${kode_course}/forum/${id}` : '';
+            case "FORUM_DISKUSI":
+              url = id
+                ? `https://mentari.unpam.ac.id/u-courses/${kode_course}/forum/${id}`
+                : "";
               break;
-            case 'KUESIONER':
+            case "KUESIONER":
               url = `https://mentari.unpam.ac.id/u-courses/${kode_course}/kuesioner/${section.kode_section}`;
               break;
           }
 
           const validUrl = !!url;
-          const dataAttrs = validUrl ? `data-item-name="${judul}" data-item-url="${url}" data-item-type="${getItemTypeText(kode_template)}"` : '';
+          const dataAttrs = validUrl
+            ? `data-item-name="${judul}" data-item-url="${url}" data-item-type="${getItemTypeText(kode_template)}"`
+            : "";
 
           html += `
-            <div class="item-card ${completion ? 'completed' : ''} ${warningAlert ? 'has-warning' : ''}" ${dataAttrs}>
+            <div class="item-card ${completion ? "completed" : ""} ${warningAlert ? "has-warning" : ""}" ${dataAttrs}>
               <div class="item-header">
                 <div class="item-icon">${getItemIcon(kode_template)}</div>
-                <div class="item-details"><h4>${judul} ${durationText}</h4>${completion ? '<span class="completion-badge">Selesai</span>' : ''}</div>
+                <div class="item-details"><h4>${judul} ${durationText}</h4>${completion ? '<span class="completion-badge">Selesai</span>' : ""}</div>
               </div>
-              ${konten ? `<div class="item-content responsive-content">${konten}</div>` : ''}
-              ${kode_template === 'FORUM_DISKUSI' ? `<div class="forum-topics" id="forum-topics-${id_trx_course_sub_section || id}"><div class="loading-topics">Loading topics...</div></div>` : ''}
-              ${warningAlert ? `<div class="warning-message">${warningAlert}</div>` : ''}
-              ${file ? `<div class="item-file"><a href="https://mentari.unpam.ac.id/api/file/${file}"><i class="fas fa-file-download"></i> Lampiran</a></div>` : ''}
+              ${konten ? `<div class="item-content responsive-content">${konten}</div>` : ""}
+              ${kode_template === "FORUM_DISKUSI" ? `<div class="forum-topics" id="forum-topics-${id_trx_course_sub_section || id}"><div class="loading-topics">Loading topics...</div></div>` : ""}
+              ${warningAlert ? `<div class="warning-message">${warningAlert}</div>` : ""}
+              ${file ? `<div class="item-file"><a href="https://mentari.unpam.ac.id/api/file/${file}"><i class="fas fa-file-download"></i> Lampiran</a></div>` : ""}
               <div class="item-action">
-                ${validUrl && !warningAlert
-                  ? `<a href="${url}" class="action-button">${getActionText(kode_template)}</a>`
-                  : `<span class="action-button disabled">${getActionText(kode_template)} (Tidak Tersedia)</span>`
+                ${
+                  validUrl && !warningAlert
+                    ? `<a href="${url}" class="action-button">${getActionText(kode_template)}</a>`
+                    : `<span class="action-button disabled">${getActionText(kode_template)} (Tidak Tersedia)</span>`
                 }
               </div>
             </div>`;
@@ -2223,53 +2347,66 @@ async function updateForumUI(courseDataList) {
       html += `</div></div>`;
     });
 
-    const hasCourseCards = html.includes('course-card');
+    const hasCourseCards = html.includes("course-card");
 
     if (!hasCourseCards) {
-        html += `<div class="forum-no-data">Tidak ada forum diskusi yang tersedia</div>`;
+      html += `<div class="forum-no-data">Tidak ada forum diskusi yang tersedia</div>`;
     }
 
     forumList.innerHTML = html;
 
-    document.querySelectorAll('.forum-topics').forEach(container => {
-        const forumId = container.id.replace('forum-topics-', '');
-        if (forumId) {
-            fetchForumTopics(forumId).then(topics => {
-                if (topics && topics.length > 0) {
-                    const currentCourseCode = extractCourseCodeFromUrl(window.location.href) || 'default-course';
-                    container.innerHTML = topics.map(topic =>
-                        `<a href="https://mentari.unpam.ac.id/u-courses/${topic.kode_course || currentCourseCode}/forum/${forumId}/topics/${topic.id}" class="topic-badge"><i class="fas fa-comments"></i> ${topic.judul}</a>`
-                    ).join('');
-                } else {
-                    container.innerHTML = '<div class="no-topics">No topics available</div>';
-                }
-            }).catch(() => {
-                container.innerHTML = '<div class="error-topics">Failed to load topics</div>';
-            });
-        }
+    document.querySelectorAll(".forum-topics").forEach((container) => {
+      const forumId = container.id.replace("forum-topics-", "");
+      if (forumId) {
+        fetchForumTopics(forumId)
+          .then((topics) => {
+            if (topics && topics.length > 0) {
+              const currentCourseCode =
+                extractCourseCodeFromUrl(window.location.href) ||
+                "default-course";
+              container.innerHTML = topics
+                .map(
+                  (topic) =>
+                    `<a href="https://mentari.unpam.ac.id/u-courses/${topic.kode_course || currentCourseCode}/forum/${forumId}/topics/${topic.id}" class="topic-badge"><i class="fas fa-comments"></i> ${topic.judul}</a>`,
+                )
+                .join("");
+            } else {
+              container.innerHTML =
+                '<div class="no-topics">No topics available</div>';
+            }
+          })
+          .catch(() => {
+            container.innerHTML =
+              '<div class="error-topics">Failed to load topics</div>';
+          });
+      }
     });
 
     window.toggleSection = function (sectionId, courseId) {
       const sectionContent = document.getElementById(sectionId);
       const toggleIcon = document.getElementById(`toggle-${sectionId}`);
-      
-      const isActive = sectionContent.classList.contains('active');
-      
-      document.querySelectorAll(`#${courseId} .section-content`).forEach(s => s.classList.remove('active'));
-      document.querySelectorAll(`#${courseId} .section-toggle`).forEach(t => t.classList.add('collapsed'));
+
+      const isActive = sectionContent.classList.contains("active");
+
+      document
+        .querySelectorAll(`#${courseId} .section-content`)
+        .forEach((s) => s.classList.remove("active"));
+      document
+        .querySelectorAll(`#${courseId} .section-toggle`)
+        .forEach((t) => t.classList.add("collapsed"));
 
       if (!isActive) {
-        sectionContent.classList.add('active');
-        toggleIcon.classList.remove('collapsed');
+        sectionContent.classList.add("active");
+        toggleIcon.classList.remove("collapsed");
       }
     };
 
-    if (typeof addStyles !== 'function') {
-        window.addStyles = function() {
-            if (document.getElementById('forum-ui-styles')) return;
-            const styleElement = document.createElement('style');
-            styleElement.id = 'forum-ui-styles';
-            styleElement.textContent = `
+    if (typeof addStyles !== "function") {
+      window.addStyles = function () {
+        if (document.getElementById("forum-ui-styles")) return;
+        const styleElement = document.createElement("style");
+        styleElement.id = "forum-ui-styles";
+        styleElement.textContent = `
                 .course-card { background: #1e1e1e; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); margin-bottom: 8px; overflow: hidden; width: 100%; max-width: 500px; margin-left: auto; margin-right: auto; border: 1px solid #333; box-sizing: border-box; }
                 .course-header { padding: 8px; background: #252525; border-left: 4px solid #0070f3; margin-bottom: 0; width: 100%; box-sizing: border-box; }
                 .course-header-link { display: block; text-decoration: none; cursor: pointer; color: inherit; transition: all 0.2s; }
@@ -2402,36 +2539,60 @@ async function updateForumUI(courseDataList) {
                 #token-runner-popup.mentari-light .update-detail-desc { color: #555 !important; }
                 #token-runner-popup.mentari-light .update-detail-sub { color: #777 !important; }
             `;
-            document.head.appendChild(styleElement);
-        }
+        document.head.appendChild(styleElement);
+      };
     }
-    
+
     addStyles();
 
     function getMaterialIcon(template) {
-        const icons = { BUKU_ISBN: 'fa-book', VIDEO_AJAR: 'fa-video', POWER_POINT: 'fa-file-powerpoint', ARTIKEL_RISET: 'fa-file-alt', MATERI_LAINNYA: 'fa-folder-open' };
-        return `<i class="fas ${icons[template] || 'fa-file'}"></i>`;
+      const icons = {
+        BUKU_ISBN: "fa-book",
+        VIDEO_AJAR: "fa-video",
+        POWER_POINT: "fa-file-powerpoint",
+        ARTIKEL_RISET: "fa-file-alt",
+        MATERI_LAINNYA: "fa-folder-open",
+      };
+      return `<i class="fas ${icons[template] || "fa-file"}"></i>`;
     }
     function getItemIcon(template) {
-        const icons = { PRE_TEST: 'fa-tasks', POST_TEST: 'fa-tasks', FORUM_DISKUSI: 'fa-comments', PENUGASAN_TERSTRUKTUR: 'fa-clipboard-list', KUESIONER: 'fa-poll' };
-        return `<i class="fas ${icons[template] || 'fa-file'}"></i>`;
+      const icons = {
+        PRE_TEST: "fa-tasks",
+        POST_TEST: "fa-tasks",
+        FORUM_DISKUSI: "fa-comments",
+        PENUGASAN_TERSTRUKTUR: "fa-clipboard-list",
+        KUESIONER: "fa-poll",
+      };
+      return `<i class="fas ${icons[template] || "fa-file"}"></i>`;
     }
     function getActionText(template) {
-        const texts = { PRE_TEST: 'Mulai Quiz', POST_TEST: 'Mulai Quiz', FORUM_DISKUSI: 'Buka Forum', PENUGASAN_TERSTRUKTUR: 'Lihat Tugas', KUESIONER: 'Isi Kuesioner' };
-        return texts[template] || 'Buka';
+      const texts = {
+        PRE_TEST: "Mulai Quiz",
+        POST_TEST: "Mulai Quiz",
+        FORUM_DISKUSI: "Buka Forum",
+        PENUGASAN_TERSTRUKTUR: "Lihat Tugas",
+        KUESIONER: "Isi Kuesioner",
+      };
+      return texts[template] || "Buka";
     }
     function getItemTypeText(template) {
-        const texts = { PRE_TEST: 'Pretest', POST_TEST: 'Posttest', FORUM_DISKUSI: 'Forum Diskusi', PENUGASAN_TERSTRUKTUR: 'Penugasan Terstruktur', KUESIONER: 'Kuesioner' };
-        return texts[template] || '';
+      const texts = {
+        PRE_TEST: "Pretest",
+        POST_TEST: "Posttest",
+        FORUM_DISKUSI: "Forum Diskusi",
+        PENUGASAN_TERSTRUKTUR: "Penugasan Terstruktur",
+        KUESIONER: "Kuesioner",
+      };
+      return texts[template] || "";
     }
   }
 
   function showToast(message) {
-    const existingToast = document.querySelector('.toast');
+    const existingToast = document.querySelector(".toast");
     if (existingToast) existingToast.remove();
 
-    const toast = document.createElement('div');
-    toast.className = 'toast';
+    const toast = document.createElement("div");
+    toast.className = "toast";
     toast.innerHTML = `<style>
         .toast { position: fixed; bottom: 20px; right: 20px; background:#1e1e1e; color:rgb(0, 221, 15); padding: 12px 20px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); border: 1px solid #333; display: flex; align-items: center; gap: 8px; z-index: 100099; animation: fadeIn 0.3s, fadeOut 0.3s 2.7s; animation-fill-mode: forwards; }
         .toast i { color: #2ecc71; }
@@ -2445,24 +2606,35 @@ async function updateForumUI(courseDataList) {
   }
 
   function copyToClipboard(text, message) {
-    navigator.clipboard.writeText(text)
+    navigator.clipboard
+      .writeText(text)
       .then(() => showToast(message))
-      .catch((err) => showToast('Gagal menyalin: ' + err));
+      .catch((err) => showToast("Gagal menyalin: " + err));
   }
 
   function displayGroups(groups) {
-    const groupResultsContainer = document.getElementById('group-results-container');
-    const floatingActions = document.getElementById('floating-actions');
+    const groupResultsContainer = document.getElementById(
+      "group-results-container",
+    );
+    const floatingActions = document.getElementById("floating-actions");
     if (!groupResultsContainer || !floatingActions) return;
 
     const groupCount = groups.length;
     const totalStudents = groups.reduce((acc, group) => acc + group.length, 0);
-    const avgMembers = totalStudents > 0 ? (totalStudents / groupCount).toFixed(1) : 0;
+    const avgMembers =
+      totalStudents > 0 ? (totalStudents / groupCount).toFixed(1) : 0;
 
-    document.getElementById('total-groups-stat').textContent = groupCount;
-    document.getElementById('avg-members-stat').textContent = avgMembers;
+    document.getElementById("total-groups-stat").textContent = groupCount;
+    document.getElementById("avg-members-stat").textContent = avgMembers;
 
-    const groupColors = ['#3498db', '#9b59b6', '#e74c3c', '#2ecc71', '#f1c40f', '#1abc9c'];
+    const groupColors = [
+      "#3498db",
+      "#9b59b6",
+      "#e74c3c",
+      "#2ecc71",
+      "#f1c40f",
+      "#1abc9c",
+    ];
     let html = `
       <div class="results-card animated-card">
         <div class="card-header-title">
@@ -2471,59 +2643,73 @@ async function updateForumUI(courseDataList) {
         </div>
         <div class="card-body">
           <div class="groups-grid">
-            ${groups.map((group, index) => `
+            ${groups
+              .map(
+                (group, index) => `
               <div class="group-card">
                 <div class="group-card-header" style="background-color: ${groupColors[index % groupColors.length]};">
                   <h4>Kelompok ${index + 1}</h4>
                   <span>${group.length} Anggota</span>
                 </div>
                 <div class="group-card-body">
-                  ${group.map(student => `
+                  ${group
+                    .map(
+                      (student) => `
                     <div class="group-member">
                       <span class="student-absen-small">${student.absen}</span>
                       <p class="member-name">${student.nama_mahasiswa}</p>
                     </div>
-                  `).join('')}
+                  `,
+                    )
+                    .join("")}
                 </div>
               </div>
-            `).join('')}
+            `,
+              )
+              .join("")}
           </div>
         </div>
       </div>
     `;
 
     groupResultsContainer.innerHTML = html;
-    groupResultsContainer.classList.remove('results-hidden');
-    floatingActions.classList.remove('actions-hidden');
+    groupResultsContainer.classList.remove("results-hidden");
+    floatingActions.classList.remove("actions-hidden");
 
-    document.getElementById('copy-all-groups-btn').addEventListener('click', () => {
-        let groupsData = '';
+    document
+      .getElementById("copy-all-groups-btn")
+      .addEventListener("click", () => {
+        let groupsData = "";
         groups.forEach((group, index) => {
           groupsData += `KELOMPOK ${index + 1} (${group.length} mahasiswa)\n`;
           group.forEach((student) => {
             groupsData += `${student.absen}. ${student.nama_mahasiswa} (${student.nim})\n`;
           });
-          groupsData += '\n';
+          groupsData += "\n";
         });
-        copyToClipboard(groupsData, 'Data kelompok berhasil disalin');
+        copyToClipboard(groupsData, "Data kelompok berhasil disalin");
       });
 
-    document.getElementById('delete-groups-btn').addEventListener('click', () => {
+    document
+      .getElementById("delete-groups-btn")
+      .addEventListener("click", () => {
         const confirmationMessage = `Anda akan menghapus <b>${groupCount} kelompok</b>. <br>Tindakan ini tidak dapat diurungkan.`;
         showConfirmationDialog(confirmationMessage, () => {
           localStorage.removeItem(STORAGE_KEYS.STUDENT_GROUPS);
-          groupResultsContainer.classList.add('results-hidden');
-          floatingActions.classList.add('actions-hidden');
-          document.getElementById('total-groups-stat').textContent = '0';
-          document.getElementById('avg-members-stat').textContent = '0';
-          setTimeout(() => { groupResultsContainer.innerHTML = ''; }, 300);
-          showToast('Data kelompok berhasil dihapus');
+          groupResultsContainer.classList.add("results-hidden");
+          floatingActions.classList.add("actions-hidden");
+          document.getElementById("total-groups-stat").textContent = "0";
+          document.getElementById("avg-members-stat").textContent = "0";
+          setTimeout(() => {
+            groupResultsContainer.innerHTML = "";
+          }, 300);
+          showToast("Data kelompok berhasil dihapus");
         });
       });
   }
 
   function updateStudentUI(courseDataList) {
-    const studentTab = document.getElementById('student-data-tab');
+    const studentTab = document.getElementById("student-data-tab");
     if (!studentTab) return;
 
     const allUniqueStudents = [];
@@ -2598,7 +2784,9 @@ async function updateForumUI(courseDataList) {
           </div>
           <div class="card-body">
             <div class="students-grid">
-              ${allUniqueStudents.map(student => `
+              ${allUniqueStudents
+                .map(
+                  (student) => `
                 <div class="student-card">
                   <span class="student-absen">${student.absen}</span>
                   <div class="student-details">
@@ -2606,7 +2794,9 @@ async function updateForumUI(courseDataList) {
                     <p class="student-nim">${student.nim}</p>
                   </div>
                 </div>
-              `).join('')}
+              `,
+                )
+                .join("")}
             </div>
           </div>
         </div>
@@ -2627,29 +2817,43 @@ async function updateForumUI(courseDataList) {
       displayGroups(savedGroups);
     }
 
-    document.getElementById('create-groups-btn').addEventListener('click', () => {
-        const groupCount = parseInt(document.getElementById('group-count').value, 10);
-        const groupingMethod = document.querySelector('input[name="grouping-method"]:checked').value;
+    document
+      .getElementById("create-groups-btn")
+      .addEventListener("click", () => {
+        const groupCount = parseInt(
+          document.getElementById("group-count").value,
+          10,
+        );
+        const groupingMethod = document.querySelector(
+          'input[name="grouping-method"]:checked',
+        ).value;
 
-        if (isNaN(groupCount) || groupCount < 1 || groupCount > allUniqueStudents.length) {
-            showCustomAlert(`Jumlah kelompok harus antara 1 dan ${allUniqueStudents.length}`, 'error');
-            return;
+        if (
+          isNaN(groupCount) ||
+          groupCount < 1 ||
+          groupCount > allUniqueStudents.length
+        ) {
+          showCustomAlert(
+            `Jumlah kelompok harus antara 1 dan ${allUniqueStudents.length}`,
+            "error",
+          );
+          return;
         }
         createGroups(allUniqueStudents, groupCount, groupingMethod);
-    });
+      });
   }
 
   function createGroups(students, groupCount, method) {
     let studentsToDivide = [...students];
-    if (method === 'random') {
+    if (method === "random") {
       studentsToDivide.sort(() => Math.random() - 0.5);
     }
 
     const groups = Array.from({ length: groupCount }, () => []);
     let currentGroup = 0;
-    studentsToDivide.forEach(student => {
-        groups[currentGroup].push(student);
-        currentGroup = (currentGroup + 1) % groupCount;
+    studentsToDivide.forEach((student) => {
+      groups[currentGroup].push(student);
+      currentGroup = (currentGroup + 1) % groupCount;
     });
 
     saveToLocalStorage(STORAGE_KEYS.STUDENT_GROUPS, groups);
@@ -2658,7 +2862,7 @@ async function updateForumUI(courseDataList) {
 
   function saveToken(token) {
     if (!token) return;
-    if (token.startsWith('Bearer ')) token = token.substring(7);
+    if (token.startsWith("Bearer ")) token = token.substring(7);
 
     const tokenInfo = decodeToken(`Bearer ${token}`);
     if (!tokenInfo || authToken === token) return;
@@ -2681,9 +2885,12 @@ async function updateForumUI(courseDataList) {
   async function fetchAndDisplayIndividualCourseData(courseCode) {
     if (!authToken) return null;
     try {
-      const response = await fetch(`https://mentari.unpam.ac.id/api/user-course/${courseCode}`, {
-        headers: { 'Authorization': `Bearer ${authToken}` },
-      });
+      const response = await fetch(
+        `https://mentari.unpam.ac.id/api/user-course/${courseCode}`,
+        {
+          headers: { Authorization: `Bearer ${authToken}` },
+        },
+      );
       if (!response.ok) throw new Error(`API error: ${response.status}`);
       const data = await response.json();
       return data;
@@ -2700,7 +2907,10 @@ async function updateForumUI(courseDataList) {
       await updateForumUI(courseDataList);
       updateStudentUI(courseDataList);
       await fetchAllForumReplies(courseDataList);
-      saveToLocalStorage('mentari_lecturer_notifications', lecturerNotifications);
+      saveToLocalStorage(
+        "mentari_lecturer_notifications",
+        lecturerNotifications,
+      );
       updateNotificationsUI();
       return;
     }
@@ -2709,20 +2919,28 @@ async function updateForumUI(courseDataList) {
 
     try {
       isHandlingCourseApiRequest = true;
-      const response = await fetch(`https://mentari.unpam.ac.id/api/user-course?page=1&limit=50`, {
-        headers: { 'Authorization': `Bearer ${authToken}` },
-      });
+      const response = await fetch(
+        `https://mentari.unpam.ac.id/api/user-course?page=1&limit=50`,
+        {
+          headers: { Authorization: `Bearer ${authToken}` },
+        },
+      );
       if (!response.ok) throw new Error(`API error: ${response.status}`);
       const data = await response.json();
-      
+
       courseDataList = await Promise.all(
-        data.data.map(course => fetchAndDisplayIndividualCourseData(course.kode_course))
+        data.data.map((course) =>
+          fetchAndDisplayIndividualCourseData(course.kode_course),
+        ),
       );
       courseDataList = courseDataList.filter(Boolean);
 
       await fetchAllForumReplies(courseDataList);
-      saveToLocalStorage('mentari_lecturer_notifications', lecturerNotifications);
-      
+      saveToLocalStorage(
+        "mentari_lecturer_notifications",
+        lecturerNotifications,
+      );
+
       saveToLocalStorage(STORAGE_KEYS.COURSE_DATA, courseDataList);
       saveToLocalStorage(STORAGE_KEYS.LAST_UPDATE, new Date().toLocaleString());
 
@@ -2750,7 +2968,10 @@ async function updateForumUI(courseDataList) {
       if (cachedCourseData?.length > 0) {
         courseDataList = cachedCourseData;
         await fetchAllForumReplies(courseDataList);
-        saveToLocalStorage('mentari_lecturer_notifications', lecturerNotifications);
+        saveToLocalStorage(
+          "mentari_lecturer_notifications",
+          lecturerNotifications,
+        );
         await updateForumUI(courseDataList);
         updateStudentUI(courseDataList);
         updateNotificationsUI();
@@ -2762,30 +2983,34 @@ async function updateForumUI(courseDataList) {
 
   function interceptRequests() {
     const originalFetch = window.fetch;
-    window.fetch = function(resource, init = {}) {
-        const authHeader = init?.headers?.Authorization || init?.headers?.authorization;
-        if (authHeader) saveToken(authHeader);
-        return originalFetch.apply(this, arguments);
+    window.fetch = function (resource, init = {}) {
+      const authHeader =
+        init?.headers?.Authorization || init?.headers?.authorization;
+      if (authHeader) saveToken(authHeader);
+      return originalFetch.apply(this, arguments);
     };
 
     const originalOpen = XMLHttpRequest.prototype.open;
     const originalSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader;
-    XMLHttpRequest.prototype.open = function() {
-        this._headers = {};
-        return originalOpen.apply(this, arguments);
+    XMLHttpRequest.prototype.open = function () {
+      this._headers = {};
+      return originalOpen.apply(this, arguments);
     };
-    XMLHttpRequest.prototype.setRequestHeader = function(header, value) {
-        if (header.toLowerCase() === 'authorization') saveToken(value);
-        return originalSetRequestHeader.apply(this, arguments);
+    XMLHttpRequest.prototype.setRequestHeader = function (header, value) {
+      if (header.toLowerCase() === "authorization") saveToken(value);
+      return originalSetRequestHeader.apply(this, arguments);
     };
   }
-  
+
   function clickDashboardButton() {
     const cachedCourseData = getFromLocalStorage(STORAGE_KEYS.COURSE_DATA);
     if (cachedCourseData?.length > 0) return;
 
-    const dashboardButton = Array.from(document.querySelectorAll('button span.MuiTypography-root'))
-      .find(span => span.textContent === 'Dashboard')?.closest('button');
+    const dashboardButton = Array.from(
+      document.querySelectorAll("button span.MuiTypography-root"),
+    )
+      .find((span) => span.textContent === "Dashboard")
+      ?.closest("button");
 
     if (dashboardButton) {
       dashboardButton.click();
@@ -2793,11 +3018,11 @@ async function updateForumUI(courseDataList) {
   }
 
   window.toggleTokenPopup = function () {
-    const popup = document.getElementById('token-runner-popup');
+    const popup = document.getElementById("token-runner-popup");
     if (!popup) createPopupUI();
     else toggleCollapse();
   };
-  window.getAuthToken = () => authToken || 'Belum ada token terdeteksi';
+  window.getAuthToken = () => authToken || "Belum ada token terdeteksi";
   window.checkCourse = () => {
     const courseCode = extractCourseCodeFromUrl(window.location.href);
   };
@@ -2808,7 +3033,7 @@ async function updateForumUI(courseDataList) {
   };
   window.fetchCoursesList = () => fetchCoursesListAndDetails(true);
   window.fetchForumReplies = fetchForumReplies;
-  
+
   window.clearCacheData = function () {
     localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USER_INFO);
@@ -2828,7 +3053,7 @@ async function updateForumUI(courseDataList) {
     const hasExistingData = await checkStorages();
     if (!hasExistingData) {
       setTimeout(() => {
-        document.querySelector('.card.MuiBox-root')?.click();
+        document.querySelector(".card.MuiBox-root")?.click();
         setTimeout(clickDashboardButton, 1000);
       }, 1000);
     }
@@ -2839,19 +3064,26 @@ async function updateForumUI(courseDataList) {
   async function fetchForumTopics(forumId) {
     if (!authToken) return [];
     try {
-      const response = await fetch(`https://mentari.unpam.ac.id/api/forum/topic/${forumId}`, {
-        headers: { 'Authorization': `Bearer ${authToken}` },
-      });
+      const response = await fetch(
+        `https://mentari.unpam.ac.id/api/forum/topic/${forumId}`,
+        {
+          headers: { Authorization: `Bearer ${authToken}` },
+        },
+      );
       if (!response.ok) throw new Error(`API error: ${response.status}`);
       const data = await response.json();
-      return data.topics?.filter(topic => topic.id_trx_course_sub_section === forumId) || [];
+      return (
+        data.topics?.filter(
+          (topic) => topic.id_trx_course_sub_section === forumId,
+        ) || []
+      );
     } catch (error) {
-      console.error('Gagal mengambil topik forum:', error);
+      console.error("Gagal mengambil topik forum:", error);
       return [];
     }
   }
 
-async function fetchForumReplies(topicId) {
+  async function fetchForumReplies(topicId) {
     try {
       const response = await fetch(
         `https://mentari.unpam.ac.id/api/forum/reply/${topicId}`,
@@ -2860,7 +3092,7 @@ async function fetchForumReplies(topicId) {
             Authorization: `Bearer ${authToken}`,
             "Content-Type": "application/json",
           },
-        }
+        },
       );
 
       if (!response.ok) {
@@ -2887,24 +3119,25 @@ async function fetchForumReplies(topicId) {
           (reply) =>
             reply.nim === currentUserNIM &&
             reply.post_type === "REPLY" &&
-            reply.id_parent === mainTopicId
+            reply.id_parent === mainTopicId,
         );
 
         const repliesToMyPosts = allReplies.filter(
           (reply) =>
             reply.post_type === "REPLY" &&
             reply.nim !== currentUserNIM &&
-            studentPosts.some((post) => post.id === reply.id_parent)
+            studentPosts.some((post) => post.id === reply.id_parent),
         );
 
         repliesToMyPosts.forEach((reply) => {
-
           const isLecturer = !!reply.id_dosen;
           const replierName = isLecturer
-            ? (reply.dosen?.nama_gelar || reply.dosen?.nama_dosen || "Dosen")
-            : (reply.mahasiswa?.nama_mahasiswa || reply.nim || "Mahasiswa");
-            
-          const notificationType = isLecturer ? "lecturer_reply" : "student_reply";
+            ? reply.dosen?.nama_gelar || reply.dosen?.nama_dosen || "Dosen"
+            : reply.mahasiswa?.nama_mahasiswa || reply.nim || "Mahasiswa";
+
+          const notificationType = isLecturer
+            ? "lecturer_reply"
+            : "student_reply";
 
           const notification = {
             id: reply.id,
@@ -2924,7 +3157,7 @@ async function fetchForumReplies(topicId) {
           };
 
           const existingIndex = lecturerNotifications.findIndex(
-            (n) => n.id === reply.id
+            (n) => n.id === reply.id,
           );
           if (existingIndex === -1) {
             lecturerNotifications.unshift({
@@ -2946,31 +3179,36 @@ async function fetchForumReplies(topicId) {
   }
 
   async function fetchAllForumReplies(courses) {
-      const topicPromises = [];
-      
-      courses.forEach(course => {
-          if (!course || !course.data) return;
-          course.data.forEach(section => {
-              if (!section.sub_section) return;
-              section.sub_section.forEach(sub => {
-                  if (sub.kode_template === 'FORUM_DISKUSI' && sub.id) {
-                      const topicPromise = fetchForumTopics(sub.id).then(topics => {
-                          if (topics && topics.length > 0) {
-                              const replyPromises = topics.map(topic => fetchForumReplies(topic.id));
-                              return Promise.all(replyPromises);
-                          }
-                          return Promise.resolve();
-                      });
-                      topicPromises.push(topicPromise);
-                  }
-              });
-          });
-      });
+    const topicPromises = [];
 
-        try {
-          await Promise.all(topicPromises);
-      } catch (error) {
-          console.error("Terjadi error saat mengambil balasan forum secara massal:", error);
-      }
+    courses.forEach((course) => {
+      if (!course || !course.data) return;
+      course.data.forEach((section) => {
+        if (!section.sub_section) return;
+        section.sub_section.forEach((sub) => {
+          if (sub.kode_template === "FORUM_DISKUSI" && sub.id) {
+            const topicPromise = fetchForumTopics(sub.id).then((topics) => {
+              if (topics && topics.length > 0) {
+                const replyPromises = topics.map((topic) =>
+                  fetchForumReplies(topic.id),
+                );
+                return Promise.all(replyPromises);
+              }
+              return Promise.resolve();
+            });
+            topicPromises.push(topicPromise);
+          }
+        });
+      });
+    });
+
+    try {
+      await Promise.all(topicPromises);
+    } catch (error) {
+      console.error(
+        "Terjadi error saat mengambil balasan forum secara massal:",
+        error,
+      );
+    }
   }
 })();
