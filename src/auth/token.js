@@ -1465,6 +1465,20 @@ console.log("Token.js sedang dijalankan!");
         #token-runner-popup.mentari-light .theme-btn:hover { background:rgba(0,0,0,.08)!important; color:#333!important; }
         #token-runner-popup.mentari-light .theme-btn.theme-btn-active { background:rgba(59,130,246,.12)!important; border-color:rgba(59,130,246,.35)!important; color:#2563eb!important; }
 
+        /* ── Forum / course card light mode fixes ── */
+        #token-runner-popup.mentari-light .course-header { background:rgba(230,236,255,.75)!important; }
+        #token-runner-popup.mentari-light .course-header-link:hover { background:rgba(210,222,255,.85)!important; }
+        #token-runner-popup.mentari-light .section-toggle { color:#2a2a4e!important; }
+        #token-runner-popup.mentari-light .materials-card { background:rgba(245,248,255,.72)!important; border-color:rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .materials-card h4 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .material-item { background:rgba(230,236,255,.65)!important; border-color:rgba(0,0,0,.08)!important; color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .material-item:hover { background:rgba(210,222,255,.85)!important; box-shadow:0 4px 8px rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .forum-topics { border-top-color:rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .topic-badge { background:rgba(0,100,30,.10)!important; color:#14451a!important; border-color:rgba(0,100,30,.25)!important; }
+        #token-runner-popup.mentari-light .topic-badge:hover { background:rgba(0,100,30,.20)!important; color:#0a3a0a!important; box-shadow:0 2px 4px rgba(0,0,0,.10)!important; }
+        #token-runner-popup.mentari-light .notification-title { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .warning-message { background:rgba(255,220,40,.12)!important; border-color:rgba(200,150,0,.30)!important; color:#5c4a00!important; }
+
         /* =====================================================
            TRANSITION — smooth theme switch
            ===================================================== */
@@ -2143,7 +2157,7 @@ console.log("Token.js sedang dijalankan!");
     const localVersion =
       typeof window.mentariModVersion !== "undefined"
         ? window.mentariModVersion
-        : "6.4";
+        : "6.5";
     const latestVersion = updateStatus ? updateStatus.updateAvailable : null;
 
     let html = "";
