@@ -1566,8 +1566,9 @@ function createChatbotInterface(providedApiKey = null) {
   }
 
   // Sync chatbot with popup theme (dark/light)
+  const GEMINI_DEFAULT_THEME = 'dark';
   function syncChatbotTheme() {
-    const pref = localStorage.getItem('mentari_theme') || 'dark';
+    const pref = localStorage.getItem('mentari_theme') || GEMINI_DEFAULT_THEME;
     const isLight = pref === 'light' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
     document.body.classList.toggle('mentari-chatbot-light', isLight);
   }

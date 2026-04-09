@@ -22,11 +22,12 @@ console.log('Token.js sedang dijalankan!');
   // THEME MANAGEMENT  –  'dark' | 'light' | 'auto'
   // ============================================================
   const THEME_KEY = 'mentari_theme';
+  const DEFAULT_THEME = 'dark';
 
   function _mmGetEffectiveTheme() {
-    const pref = localStorage.getItem(THEME_KEY) || 'dark';
+    const pref = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
     if (pref === 'auto') {
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : DEFAULT_THEME;
     }
     return pref;
   }
@@ -49,7 +50,7 @@ console.log('Token.js sedang dijalankan!');
 
   // Keep theme in sync when the OS preference changes
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-    if ((localStorage.getItem(THEME_KEY) || 'dark') === 'auto') applyMentariTheme();
+    if ((localStorage.getItem(THEME_KEY) || DEFAULT_THEME) === 'auto') applyMentariTheme();
   });
 
   async function checkForNotificationUpdate() {
@@ -206,7 +207,7 @@ console.log('Token.js sedang dijalankan!');
     overlay.id = 'mm-force-update-overlay';
     overlay.innerHTML = `
       <div id="mm-force-update-card">
-        <div class="fu-icon">⚠️</div>
+        <div class="fu-icon"><span role="img" aria-label="Warning">⚠️</span></div>
         <h2>Versi Ekstensi Usang</h2>
         <p>Anda menggunakan versi <strong>MENTARI MOD</strong> yang sudah tidak didukung. Silakan perbarui ke versi terbaru untuk melanjutkan menggunakan semua fitur.</p>
         <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="fu-btn">
