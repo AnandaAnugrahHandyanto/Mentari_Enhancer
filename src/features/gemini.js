@@ -467,25 +467,55 @@ function addChatbotStyles() {
       max-width: 600px;
       height: 80vh;
       max-height: 650px;
-      background-color: rgba(48, 48, 48, 0.5);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 12px;
-      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      background-color: rgba(22, 22, 30, 0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.55),
+                  0 0 0 1px rgba(255,255,255,.07),
+                  inset 0 1px 0 rgba(255,255,255,.08);
       display: flex;
       flex-direction: column;
       z-index: 99999;
       overflow: hidden;
-      border: 1px solid #333;
+      border: 1px solid rgba(255,255,255,.1);
       color: #eee;
-      font-family: Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      transition: background .3s, box-shadow .3s;
     }
+
+    /* Light mode — chatbot */
+    body.mentari-chatbot-light .chatbot-container {
+      background-color: rgba(238,242,255,.90) !important;
+      border-color: rgba(100,120,220,.18) !important;
+      box-shadow: 0 20px 60px rgba(60,80,180,.14),
+                  0 0 0 1px rgba(255,255,255,.65),
+                  inset 0 1px 0 rgba(255,255,255,.85) !important;
+      color: #1a1a3e !important;
+    }
+    body.mentari-chatbot-light .chatbot-header { background: rgba(228,234,255,.85) !important; border-bottom-color: rgba(0,0,0,.08) !important; }
+    body.mentari-chatbot-light .chatbot-header h3 { color: #1a1a3e !important; }
+    body.mentari-chatbot-light .chatbot-actions button { color: #666 !important; }
+    body.mentari-chatbot-light .chatbot-actions button:hover { background: rgba(0,0,0,.08) !important; color: #1a1a3e !important; }
+    body.mentari-chatbot-light .chat-history { background: transparent !important; }
+    body.mentari-chatbot-light .user-message { background: #3b82f6 !important; }
+    body.mentari-chatbot-light .bot-message { background: rgba(255,255,255,.75) !important; border-color: rgba(0,0,0,.09) !important; color: #1a1a3e !important; }
+    body.mentari-chatbot-light .message-controls button { background: rgba(255,255,255,.8) !important; border-color: rgba(0,0,0,.1) !important; color: #555 !important; }
+    body.mentari-chatbot-light .message-controls button:hover { background: white !important; color: #1a1a3e !important; }
+    body.mentari-chatbot-light .template-prompts { background: rgba(228,234,255,.7) !important; border-top-color: rgba(0,0,0,.07) !important; }
+    body.mentari-chatbot-light .template-label { color: #666 !important; }
+    body.mentari-chatbot-light .template-buttons button { background: rgba(200,210,255,.6) !important; color: #2a2a5e !important; }
+    body.mentari-chatbot-light .template-buttons button:hover { background: rgba(180,190,255,.8) !important; }
+    body.mentari-chatbot-light .chatbot-input-area { background: rgba(228,234,255,.8) !important; border-top-color: rgba(0,0,0,.07) !important; }
+    body.mentari-chatbot-light .chatbot-input-area textarea { background: rgba(255,255,255,.8) !important; border-color: rgba(0,0,0,.12) !important; color: #1a1a3e !important; }
+    body.mentari-chatbot-light .chatbot-input-area textarea:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,.2) !important; }
+    body.mentari-chatbot-light .typing-dot { background: #888 !important; }
 
     /* Chatbot Header */
     .chatbot-header {
-      padding: 12px;
-      background: #252525;
-      border-bottom: 1px solid #333;
+      padding: 12px 16px;
+      background: rgba(255,255,255,.05);
+      border-bottom: 1px solid rgba(255,255,255,.08);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -494,6 +524,7 @@ function addChatbotStyles() {
     .chatbot-header h3 {
       margin: 0;
       font-size: 14px;
+      font-weight: 600;
       color: #eee;
     }
 
@@ -1533,6 +1564,16 @@ function createChatbotInterface(providedApiKey = null) {
   } else {
     console.error('addChatbotStyles function not found!')
   }
+
+  // Sync chatbot with popup theme (dark/light)
+  function syncChatbotTheme() {
+    const pref = localStorage.getItem('mentari_theme') || 'dark';
+    const isLight = pref === 'light' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+    document.body.classList.toggle('mentari-chatbot-light', isLight);
+  }
+  syncChatbotTheme();
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', syncChatbotTheme);
+  window.addEventListener('storage', (e) => { if (e.key === 'mentari_theme') syncChatbotTheme(); });
 
   // Setup event listeners with the encoded API key
   setupChatbotEventListeners(encodedApiKey)

@@ -31,18 +31,18 @@ function showActivationPopup() {
     <div id="gemini_activationOverlay" class="gemini_api-key-overlay">
       <div id="gemini_activationPopup" class="gemini_api-key-popup">
         <div class="gemini_popup-header">
-          <div style="font-weight:500;color:#fff;">Aktivasi Mentari MOD</div>
+          <div>🔑 Aktivasi MENTARI MOD</div>
         </div>
         <div class="gemini_popup-content">
-          <div style="margin-bottom:15px;color:#999;font-size:13px;line-height:1.4;">
-            Untuk menggunakan ekstensi ini, Anda memerlukan Kunci Aktivasi dari developer.
+          <div style="margin-bottom:15px;font-size:13px;line-height:1.55;">
+            Untuk menggunakan ekstensi ini, Anda memerlukan <strong>Kunci Aktivasi</strong> dari developer.
           </div>
           <div class="gemini_input-section">
-            <input type="text" id="gemini_activationKeyInput" placeholder="Masukkan Kunci Aktivasi..." style="width:100%;padding:8px 12px;background:#2a2a2a;border:1px solid #333;border-radius:4px;color:#fff;font-size:13px;">
+            <input type="text" id="gemini_activationKeyInput" placeholder="Masukkan Kunci Aktivasi…" style="width:100%;box-sizing:border-box;">
           </div>
           <div id="gemini_activationMessage" class="gemini_validation-message"></div>
-          <div style="margin-top:15px;display:flex;justify-content:flex-end;">
-            <button id="gemini_activateButton" style="background:#4CAF50;color:#fff;border:none;border-radius:4px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;">Aktivasi</button>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <button id="gemini_activateButton">Aktivasi</button>
           </div>
         </div>
       </div>
@@ -241,17 +241,17 @@ function showApiKeyPopup() {
     <div id="gemini_apiKeyOverlay" class="gemini_api-key-overlay">
       <div id="gemini_apiKeyPopup" class="gemini_api-key-popup">
         <div class="gemini_popup-header">
-          <div style="font-weight:500;color:#fff;">Gemini API Key</div>
+          <div>🤖 Gemini API Key</div>
         </div>
 
         <div class="gemini_popup-content">
-          <div style="margin-bottom:15px;color:#999;font-size:13px;line-height:1.4;">
-            Masukkan API key dari Google AI Studio untuk menggunakan Gemini Assistant.
+          <div style="margin-bottom:15px;font-size:13px;line-height:1.55;">
+            Masukkan API key dari Google AI Studio untuk menggunakan <strong>Gemini Assistant</strong>.
           </div>
 
           <div class="gemini_tutorial-section">
-            <div style="color:#4CAF50;font-weight:500;margin-bottom:8px;font-size:13px;">Tutorial Mendapatkan API Key:</div>
-            <ol style="margin:0;padding-left:20px;color:#999;font-size:12px;line-height:1.6;">
+            <div style="color:#4CAF50;font-weight:600;margin-bottom:8px;font-size:13px;">Tutorial Mendapatkan API Key:</div>
+            <ol style="margin:0;padding-left:20px;font-size:12px;line-height:1.7;">
               <li>Kunjungi <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#4CAF50;text-decoration:none;">Google AI Studio</a></li>
               <li>Login dengan akun Google Anda</li>
               <li>Klik <strong>"Create API Key"</strong></li>
@@ -262,8 +262,8 @@ function showApiKeyPopup() {
 
           <div class="gemini_input-section">
             <div style="position:relative;width:100%;">
-              <input type="password" id="gemini_apiKeyInput" placeholder="Masukkan API key Anda..." value="${decodedApiKey}" style="width:100%;padding:8px 12px;background:#2a2a2a;border:1px solid #333;border-radius:4px;color:#fff;font-size:13px;transition:all 0.2s;">
-              <button id="gemini_toggleApiKeyVisibility" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#999;cursor:pointer;padding:4px;transition:color 0.2s;">
+              <input type="password" id="gemini_apiKeyInput" placeholder="Masukkan API key Anda…" value="${decodedApiKey}" style="width:100%;box-sizing:border-box;padding-right:38px;">
+              <button id="gemini_toggleApiKeyVisibility" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;transition:color .2s;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
@@ -274,9 +274,9 @@ function showApiKeyPopup() {
 
           <div id="gemini_validationMessage" class="gemini_validation-message"></div>
 
-          <div style="margin-top:15px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="color:#999;font-size:12px;">API key akan disimpan secara lokal dan dienkripsi.</div>
-            <button id="gemini_saveApiKeyButton" style="background:#4CAF50;color:#fff;border:none;border-radius:4px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background 0.2s;">Simpan</button>
+          <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div style="font-size:12px;opacity:.5;">API key disimpan lokal &amp; dienkripsi.</div>
+            <button id="gemini_saveApiKeyButton">Simpan</button>
           </div>
         </div>
       </div>
@@ -484,113 +484,147 @@ function setupApiKeyPopupEventListeners() {
 }
 
 function addApiKeyPopupStyles() {
-  const styleElement = document.createElement('style')
+  if (document.getElementById('mm-apikey-styles')) return;
+  const styleElement = document.createElement('style');
+  styleElement.id = 'mm-apikey-styles';
   styleElement.textContent = `
+    @keyframes mm-ak-overlayIn { from { opacity:0 } to { opacity:1 } }
+    @keyframes mm-ak-cardIn    { from { opacity:0; transform:translateY(20px) scale(.97) } to { opacity:1; transform:translateY(0) scale(1) } }
+
     .gemini_api-key-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.7);
+      inset: 0;
+      background: rgba(5, 5, 12, 0.75);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 1000000;
+      animation: mm-ak-overlayIn .3s ease;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     .gemini_api-key-popup {
-      position: fixed;
-      z-index: 10000;
-      min-width: 300px;
-      max-width: 400px;
-      width: auto;
-      top: 20px;
-      right: 20px;
-      background: #1e1e1e;
-      color: #fff;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-      font-family: system-ui;
+      min-width: 320px;
+      max-width: 440px;
+      width: calc(100% - 48px);
+      background: rgba(18, 18, 28, 0.90);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      color: #f0f0f0;
+      border-radius: 18px;
+      box-shadow: 0 28px 70px rgba(0,0,0,.65),
+                  0 0 0 1px rgba(255,255,255,.08),
+                  inset 0 1px 0 rgba(255,255,255,.10);
       font-size: 13px;
-      border: 1px solid #333;
+      border: 1px solid rgba(255,255,255,.10);
       overflow: hidden;
-      animation: gemini_fadeIn 0.2s ease-out;
+      animation: mm-ak-cardIn .35s cubic-bezier(.22,1,.36,1);
+      position: relative;
     }
 
-    @keyframes gemini_fadeIn {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .gemini_api-key-popup::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 150% 70% at 50% -10%, rgba(76,175,80,.12) 0%, transparent 60%);
+      pointer-events: none;
     }
 
     .gemini_popup-header {
-      padding: 10px 14px;
-      background: #2a2a2a;
-      border-bottom: 1px solid #333;
+      padding: 16px 20px;
+      background: rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size: 15px;
+      font-weight: 700;
     }
 
     .gemini_popup-content {
-      padding: 15px;
+      padding: 18px 20px 20px;
+    }
+
+    .gemini_popup-content > div:first-child {
+      color: rgba(255,255,255,.55) !important;
     }
 
     .gemini_tutorial-section {
-      background: #2a2a2a;
-      border-radius: 4px;
-      padding: 12px;
-      margin: 15px 0;
-      border: 1px solid #333;
+      background: rgba(255,255,255,.04);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid rgba(255,255,255,.08);
     }
 
     .gemini_input-section {
-      margin: 15px 0;
+      margin: 14px 0;
+    }
+
+    .gemini_input-section input {
+      width: 100% !important;
+      padding: 10px 36px 10px 12px !important;
+      background: rgba(0,0,0,.35) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      border-radius: 10px !important;
+      color: #fff !important;
+      font-size: 13px !important;
+      box-sizing: border-box;
+      transition: border-color .2s, box-shadow .2s;
     }
 
     .gemini_input-section input:focus {
-      outline: none;
-      border-color: #4CAF50;
+      outline: none !important;
+      border-color: #4CAF50 !important;
+      box-shadow: 0 0 0 3px rgba(76,175,80,.20) !important;
     }
 
+    .gemini_input-section button {
+      color: rgba(255,255,255,.55) !important;
+    }
     .gemini_input-section button:hover {
-      color: #fff;
+      color: #fff !important;
     }
 
     .gemini_validation-message {
       margin: 10px 0;
       padding: 8px 12px;
-      border-radius: 4px;
+      border-radius: 8px;
       font-size: 12px;
       display: none;
-      transition: all 0.3s ease;
+      transition: all .3s ease;
     }
 
-    .gemini_validation-message.success {
-      background: rgba(76, 175, 80, 0.1);
-      border: 1px solid rgba(76, 175, 80, 0.2);
-      color: #4CAF50;
+    #gemini_saveApiKeyButton, #gemini_activateButton {
+      background: linear-gradient(135deg, #4CAF50, #2e7d32) !important;
+      color: #fff !important;
+      border: none !important;
+      border-radius: 10px !important;
+      padding: 10px 20px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      transition: transform .18s, box-shadow .18s !important;
+      box-shadow: 0 4px 16px rgba(76,175,80,.35) !important;
     }
 
-    .gemini_validation-message.error {
-      background: rgba(244, 67, 54, 0.1);
-      border: 1px solid rgba(244, 67, 54, 0.2);
-      color: #f44336;
+    #gemini_saveApiKeyButton:hover, #gemini_activateButton:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 22px rgba(76,175,80,.45) !important;
     }
 
-    .gemini_validation-message.info {
-      background: rgba(33, 150, 243, 0.1);
-      border: 1px solid rgba(33, 150, 243, 0.2);
-      color: #2196f3;
-    }
-
-    #gemini_saveApiKeyButton:hover {
-      background: #45a049;
+    #gemini_saveApiKeyButton:disabled, #gemini_activateButton:disabled {
+      opacity: .65 !important;
+      transform: none !important;
     }
 
     .gemini_tutorial-section a:hover {
       text-decoration: underline;
     }
-  `
 
-  document.head.appendChild(styleElement)
+    .gemini_api-key-popup small,
+    .gemini_api-key-popup [style*="color:#999"] { color: rgba(255,255,255,.45) !important; }
+  `;
+  document.head.appendChild(styleElement);
 }
 
 function loadChatbotWithApiKey(apiKey) {

@@ -18,6 +18,40 @@ console.log('Token.js sedang dijalankan!');
     ACTIVATION_KEY: 'mentariUserKey',
   };
 
+  // ============================================================
+  // THEME MANAGEMENT  –  'dark' | 'light' | 'auto'
+  // ============================================================
+  const THEME_KEY = 'mentari_theme';
+
+  function _mmGetEffectiveTheme() {
+    const pref = localStorage.getItem(THEME_KEY) || 'dark';
+    if (pref === 'auto') {
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    return pref;
+  }
+
+  function applyMentariTheme() {
+    const theme = _mmGetEffectiveTheme();
+    const popup = document.getElementById('token-runner-popup');
+    if (!popup) return;
+    popup.classList.remove('mentari-light', 'mentari-dark');
+    popup.classList.add('mentari-' + theme);
+  }
+
+  function setMentariTheme(newTheme) {
+    localStorage.setItem(THEME_KEY, newTheme);
+    applyMentariTheme();
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.classList.toggle('theme-btn-active', btn.dataset.themeBtn === newTheme);
+    });
+  }
+
+  // Keep theme in sync when the OS preference changes
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    if ((localStorage.getItem(THEME_KEY) || 'dark') === 'auto') applyMentariTheme();
+  });
+
   async function checkForNotificationUpdate() {
     try {
         let localVersion = '0.0.0';
@@ -101,16 +135,85 @@ console.log('Token.js sedang dijalankan!');
   function showForceUpdatePopup() {
     const existingPopup = document.getElementById('token-runner-popup');
     if (existingPopup) existingPopup.remove();
+
+    // Inject liquid-glass force-update styles
+    if (!document.getElementById('mm-force-update-styles')) {
+      const s = document.createElement('style');
+      s.id = 'mm-force-update-styles';
+      s.textContent = `
+        @keyframes mm-fuOverlayIn { from { opacity:0 } to { opacity:1 } }
+        @keyframes mm-fuCardIn    { from { opacity:0; transform:translateY(28px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
+        #mm-force-update-overlay {
+          position:fixed; inset:0; z-index:1000002;
+          background: rgba(5,5,10,.82);
+          backdrop-filter: blur(18px) saturate(160%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
+          display:flex; align-items:center; justify-content:center;
+          animation: mm-fuOverlayIn .35s ease;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        #mm-force-update-card {
+          background: rgba(20,20,30,.88);
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 20px;
+          padding: 36px 32px 28px;
+          max-width: 420px;
+          width: calc(100% - 48px);
+          text-align: center;
+          box-shadow: 0 32px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+          animation: mm-fuCardIn .4s cubic-bezier(.22,1,.36,1);
+          position: relative;
+          overflow: hidden;
+        }
+        #mm-force-update-card::before {
+          content:'';
+          position:absolute; inset:0;
+          background: radial-gradient(ellipse 160% 80% at 50% -20%, rgba(231,76,60,.15) 0%, transparent 65%);
+          pointer-events:none;
+        }
+        #mm-force-update-card .fu-icon {
+          width:56px; height:56px; margin:0 auto 16px;
+          background: rgba(231,76,60,.15);
+          border-radius:50%;
+          display:flex; align-items:center; justify-content:center;
+          border: 1px solid rgba(231,76,60,.3);
+          font-size:26px;
+        }
+        #mm-force-update-card h2 {
+          margin:0 0 10px; font-size:20px; font-weight:700; color:#fff;
+        }
+        #mm-force-update-card p {
+          color:rgba(255,255,255,.62); font-size:14px; line-height:1.65; margin:0 0 24px;
+        }
+        #mm-force-update-card .fu-btn {
+          display:inline-flex; align-items:center; gap:8px;
+          background: linear-gradient(135deg, #e74c3c, #c0392b);
+          color:#fff; text-decoration:none;
+          padding:12px 28px; border-radius:12px;
+          font-weight:700; font-size:15px;
+          box-shadow: 0 6px 24px rgba(231,76,60,.45);
+          transition: transform .18s, box-shadow .18s;
+        }
+        #mm-force-update-card .fu-btn:hover {
+          transform:translateY(-2px);
+          box-shadow: 0 10px 30px rgba(231,76,60,.55);
+        }
+      `;
+      document.head.appendChild(s);
+    }
+
     const overlay = document.createElement('div');
-    overlay.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 1000001; display: flex; justify-content: center; align-items: center; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;`;
-    const messageBox = document.createElement('div');
-    messageBox.style.cssText = `background: #1e1e1e; color: #f0f0f0; padding: 30px; border-radius: 12px; text-align: center; max-width: 400px; border: 1px solid #333;`;
-    messageBox.innerHTML = `
-      <h2 style="margin-top:0; color: #e74c3c;">Versi Ekstensi Usang</h2>
-      <p style="color: #ccc; line-height: 1.6;">Anda menggunakan versi MENTARI MOD yang sudah tidak didukung lagi. Silakan update ke versi terbaru untuk melanjutkan.</p>
-      <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" style="display: inline-block; background: #e74c3c; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 20px;">Update Sekarang</a>
+    overlay.id = 'mm-force-update-overlay';
+    overlay.innerHTML = `
+      <div id="mm-force-update-card">
+        <div class="fu-icon">⚠️</div>
+        <h2>Versi Ekstensi Usang</h2>
+        <p>Anda menggunakan versi <strong>MENTARI MOD</strong> yang sudah tidak didukung. Silakan perbarui ke versi terbaru untuk melanjutkan menggunakan semua fitur.</p>
+        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="fu-btn">
+          <i class="fas fa-download"></i> Update Sekarang
+        </a>
+      </div>
     `;
-    overlay.appendChild(messageBox);
     document.body.appendChild(overlay);
   }
   
@@ -1188,10 +1291,172 @@ console.log('Token.js sedang dijalankan!');
         }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         ${commonStyles}
+
+        /* =====================================================
+           LIQUID GLASS — ENHANCED GLASSMORPHISM
+           ===================================================== */
+        #token-runner-popup {
+            background: rgba(14, 14, 20, 0.82) !important;
+            backdrop-filter: blur(32px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+            box-shadow: 0 24px 64px rgba(0,0,0,.6),
+                        0 0 0 1px rgba(255,255,255,.07),
+                        inset 0 1px 0 rgba(255,255,255,.10) !important;
+            transition: background .4s ease, box-shadow .4s ease, width .4s cubic-bezier(.25,1,.5,1), height .4s cubic-bezier(.25,1,.5,1), border-radius .4s cubic-bezier(.25,1,.5,1) !important;
+        }
+        .popup-toggle {
+            box-shadow: 0 4px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08) !important;
+        }
+
+        /* =====================================================
+           THEME SELECTOR  (in Settings)
+           ===================================================== */
+        .theme-selector {
+            display: flex; gap: 8px; margin-top: 4px;
+        }
+        .theme-btn {
+            flex:1; display:flex; flex-direction:column; align-items:center; gap:5px;
+            padding: 10px 6px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,.10);
+            background: rgba(255,255,255,.04);
+            color: #888; font-size: 11px; font-weight:500;
+            cursor: pointer; transition: all .2s ease;
+        }
+        .theme-btn i { font-size:16px; }
+        .theme-btn:hover { background: rgba(255,255,255,.08); color:#ccc; }
+        .theme-btn.theme-btn-active {
+            background: rgba(52,152,219,.15);
+            border-color: rgba(52,152,219,.4);
+            color: #3b82f6;
+        }
+
+        /* =====================================================
+           LIQUID GLASS — LIGHT MODE OVERRIDES
+           ===================================================== */
+        #token-runner-popup.mentari-light {
+            background: rgba(235, 240, 255, 0.82) !important;
+            border-color: rgba(100,120,220,.18) !important;
+            box-shadow: 0 24px 64px rgba(60,80,180,.14),
+                        0 0 0 1px rgba(255,255,255,.65),
+                        inset 0 1px 0 rgba(255,255,255,.85) !important;
+        }
+        #token-runner-popup.mentari-light .popup-toggle {
+            background: rgba(240,244,255,.97) !important;
+            box-shadow: 0 4px 18px rgba(60,80,180,.18), inset 0 1px 0 rgba(255,255,255,.9) !important;
+        }
+        #token-runner-popup.mentari-light .popup-header {
+            border-bottom-color: rgba(0,0,0,.07) !important;
+        }
+        #token-runner-popup.mentari-light .popup-title { color: #1a1a3e !important; }
+        #token-runner-popup.mentari-light #token-reset-btn {
+            background: rgba(0,0,0,.07) !important;
+            border-color: rgba(0,0,0,.10) !important;
+            color: #444 !important;
+        }
+        #token-runner-popup.mentari-light #token-reset-btn:hover { color:#000!important; background:rgba(0,0,0,.12)!important; }
+        #token-runner-popup.mentari-light .token-tabs { border-bottom-color: rgba(0,0,0,.07)!important; }
+        #token-runner-popup.mentari-light .token-tab { color: #666!important; }
+        #token-runner-popup.mentari-light .token-tab:hover { background:rgba(0,0,0,.05)!important; color:#333!important; }
+        #token-runner-popup.mentari-light .token-tab.active { background:rgba(0,0,0,.09)!important; color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .token-tab-content::-webkit-scrollbar-thumb { background-color:rgba(0,0,0,.12)!important; }
+        #token-runner-popup.mentari-light .course-card,
+        #token-runner-popup.mentari-light .notification-item,
+        #token-runner-popup.mentari-light .stat-card,
+        #token-runner-popup.mentari-light .control-card,
+        #token-runner-popup.mentari-light .student-list-card,
+        #token-runner-popup.mentari-light .setting-card {
+            background: rgba(255,255,255,.62)!important;
+            border-color: rgba(0,0,0,.09)!important;
+        }
+        #token-runner-popup.mentari-light .course-card:hover,
+        #token-runner-popup.mentari-light .notification-item.clickable:hover {
+            background: rgba(255,255,255,.80)!important;
+            border-color: rgba(60,120,255,.2)!important;
+        }
+        #token-runner-popup.mentari-light .course-header h2 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .course-code { color:#6666aa!important; }
+        #token-runner-popup.mentari-light .section-card { background:rgba(228,234,255,.55)!important; border-color:rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .section-header { background:rgba(218,226,255,.75)!important; }
+        #token-runner-popup.mentari-light .section-header h3 { color:#2a2a4e!important; }
+        #token-runner-popup.mentari-light .item-card { background:rgba(245,248,255,.72)!important; border-color:rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .item-details h4 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .item-content { border-left-color:rgba(0,0,0,.15)!important; color:#555!important; }
+        #token-runner-popup.mentari-light .token-info-section { color:#555!important; }
+        #token-runner-popup.mentari-light .centered-box { color:#888!important; }
+        #token-runner-popup.mentari-light .big-icon { color:rgba(0,0,0,.10)!important; }
+        #token-runner-popup.mentari-light .feedback-button { background:rgba(255,255,255,.55)!important; border-color:rgba(0,0,0,.08)!important; color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .feedback-button small { color:#666!important; }
+        #token-runner-popup.mentari-light .feedback-container h3 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .feedback-container p { color:#666!important; }
+        #token-runner-popup.mentari-light .user-card-header { background:linear-gradient(135deg,#dde4ff 0%,#f0f2ff 100%)!important; }
+        #token-runner-popup.mentari-light .user-name { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .user-nim { color:#6666aa!important; }
+        #token-runner-popup.mentari-light .card-header-title { background:rgba(0,0,0,.02)!important; border-bottom-color:rgba(0,0,0,.07)!important; }
+        #token-runner-popup.mentari-light .card-header-title h3 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .settings-input { background:rgba(255,255,255,.80)!important; border-color:rgba(0,0,0,.12)!important; color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .settings-input::placeholder { color:#999!important; }
+        #token-runner-popup.mentari-light .settings-input:focus { border-color:#3b82f6!important; box-shadow:0 0 0 3px rgba(59,130,246,.2)!important; }
+        #token-runner-popup.mentari-light .input-field label { color:#555!important; }
+        #token-runner-popup.mentari-light .toggle-item { border-bottom-color:rgba(0,0,0,.06)!important; }
+        #token-runner-popup.mentari-light .toggle-info h4 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .toggle-info p { color:#666!important; }
+        #token-runner-popup.mentari-light .toggle-icon { color:#6666aa!important; }
+        #token-runner-popup.mentari-light .dev-info h4 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .dev-info span { color:#666!important; }
+        #token-runner-popup.mentari-light .dev-links a { color:#777!important; }
+        #token-runner-popup.mentari-light .dev-links a:hover { color:#3b82f6!important; }
+        #token-runner-popup.mentari-light .love-footer { color:#666!important; border-top-color:rgba(0,0,0,.07)!important; }
+        #token-runner-popup.mentari-light .stat-value { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .stat-label { color:#777!important; }
+        #token-runner-popup.mentari-light .student-card { background:rgba(245,248,255,.65)!important; border-color:rgba(0,0,0,.08)!important; }
+        #token-runner-popup.mentari-light .student-name { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .student-nim { color:#6666aa!important; }
+        #token-runner-popup.mentari-light .radio-container { color:#444!important; }
+        #token-runner-popup.mentari-light .group-card { background:rgba(245,248,255,.72)!important; border-color:rgba(0,0,0,.09)!important; }
+        #token-runner-popup.mentari-light .member-name { color:#333!important; }
+        #token-runner-popup.mentari-light .notification-lecturer { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .notification-time { color:rgba(0,0,0,.5)!important; }
+        #token-runner-popup.mentari-light .notification-text { color:rgba(0,0,0,.7)!important; }
+        #token-runner-popup.mentari-light .no-notifications { background:rgba(240,244,255,.5)!important; border-color:rgba(0,0,0,.06)!important; }
+        #token-runner-popup.mentari-light .no-notifications p { color:rgba(0,0,0,.7)!important; }
+        #token-runner-popup.mentari-light .no-notifications small { color:rgba(0,0,0,.5)!important; }
+        #token-runner-popup.mentari-light .version-info-banner { background:rgba(255,255,255,.62)!important; border-color:rgba(0,0,0,.09)!important; }
+        #token-runner-popup.mentari-light .version-text .label { color:#666!important; }
+        #token-runner-popup.mentari-light .version-text .version-number { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .custom-confirm-box { background:rgba(240,244,255,.98)!important; border-color:rgba(0,0,0,.10)!important; }
+        #token-runner-popup.mentari-light .custom-confirm-header h3 { color:#1a1a3e!important; }
+        #token-runner-popup.mentari-light .custom-confirm-content { color:#444!important; }
+        #token-runner-popup.mentari-light .custom-confirm-actions { background:rgba(228,234,255,.75)!important; }
+        #token-runner-popup.mentari-light .custom-confirm-btn-cancel { background:rgba(0,0,0,.10)!important; color:#444!important; }
+        #token-runner-popup.mentari-light .slider { background-color:rgba(0,0,0,.15)!important; }
+        #token-runner-popup.mentari-light .skeleton {
+            background: linear-gradient(110deg, rgba(0,0,0,.04) 8%, rgba(0,0,0,.08) 18%, rgba(0,0,0,.04) 33%)!important;
+        }
+        #token-runner-popup.mentari-light .forum-no-data { color:#888!important; }
+        #token-runner-popup.mentari-light .theme-btn { border-color:rgba(0,0,0,.10)!important; background:rgba(0,0,0,.04)!important; color:#666!important; }
+        #token-runner-popup.mentari-light .theme-btn:hover { background:rgba(0,0,0,.08)!important; color:#333!important; }
+        #token-runner-popup.mentari-light .theme-btn.theme-btn-active { background:rgba(59,130,246,.12)!important; border-color:rgba(59,130,246,.35)!important; color:#2563eb!important; }
+
+        /* =====================================================
+           TRANSITION — smooth theme switch
+           ===================================================== */
+        #token-runner-popup, #token-runner-popup * {
+            transition-property: background, background-color, border-color, color, box-shadow !important;
+            transition-duration: .3s !important;
+            transition-timing-function: ease !important;
+        }
+        /* Re-enable animation for animated-card so it plays on first render */
+        #token-runner-popup .animated-card {
+            transition-property: opacity, transform !important;
+            transition-duration: .5s !important;
+        }
     `;
 
     document.head.appendChild(style);
     document.body.appendChild(popup);
+
+    // Apply the saved/system theme immediately
+    applyMentariTheme();
 
     (function enableTabGradients() {
       const tabs = document.querySelector('.token-tabs');
@@ -1513,6 +1778,28 @@ function extractCourseCodeFromUrl(url) {
             </div>
           </div>
         </div>
+        <div class="setting-card animated-card" style="animation-delay: 0.25s;">
+          <div class="card-header-title">
+            <i class="fas fa-palette card-icon"></i>
+            <h3>Tema Tampilan</h3>
+          </div>
+          <div class="card-body">
+            <div class="input-field">
+              <label><i class="fas fa-adjust"></i> Pilih Mode Warna</label>
+              <div class="theme-selector">
+                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='dark'?'theme-btn-active':''}" data-theme-btn="dark">
+                  <i class="fas fa-moon"></i> Gelap
+                </button>
+                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='light'?'theme-btn-active':''}" data-theme-btn="light">
+                  <i class="fas fa-sun"></i> Terang
+                </button>
+                <button class="theme-btn ${(localStorage.getItem('mentari_theme')||'dark')==='auto'?'theme-btn-active':''}" data-theme-btn="auto">
+                  <i class="fas fa-circle-half-stroke"></i> Otomatis
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="setting-card animated-card" style="animation-delay: 0.3s;">
           <div class="card-header-title">
             <i class="fas fa-code card-icon"></i>
@@ -1606,6 +1893,11 @@ function extractCourseCodeFromUrl(url) {
       if (geminiPopup) {
         geminiPopup.style.display = 'none';
       }
+    });
+
+    // Theme selector buttons
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.addEventListener('click', () => setMentariTheme(btn.dataset.themeBtn));
     });
   }
 
@@ -1766,26 +2058,47 @@ async function updateForumUI(courseDataList) {
 
     let html = '';
 
-    html += `
-    <div class="version-info-banner">
-      <div class="version-details">
-        <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
-        <div class="version-text">
-          <div class="label">Versi Terinstall</div>
-          <div class="version-number">v${localVersion}</div>
+    if (latestVersion && latestVersion !== localVersion) {
+      // Update available — eye-catching banner
+      html += `
+      <div class="version-info-banner update-banner">
+        <div class="version-details">
+          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
+          <div class="version-text">
+            <div class="label">Versi Terinstall</div>
+            <div class="version-number">v${localVersion}</div>
+          </div>
         </div>
+        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="status-badge update-available">
+          🎉 Update v${latestVersion}
+        </a>
       </div>
-      ${
-        latestVersion && latestVersion !== localVersion
-          ? `<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="status-badge update-available">
-              🎉 Update v${latestVersion}
-            </a>`
-          : `<div class="status-badge latest">
-              ✅ Terkini
-            </div>`
-      }
-    </div>
-    `;
+      <div class="update-detail-card" id="mm-update-detail">
+        <div class="update-detail-header">
+          <span class="update-detail-icon">🚀</span>
+          <div>
+            <div class="update-detail-title">Pembaruan Tersedia!</div>
+            <div class="update-detail-sub">MENTARI MOD v${latestVersion} sudah dirilis</div>
+          </div>
+        </div>
+        <p class="update-detail-desc">Dapatkan fitur terbaru, perbaikan bug, dan peningkatan kinerja dengan memperbarui ekstensi sekarang.</p>
+        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="update-now-btn">
+          <i class="fas fa-download"></i> Perbarui ke v${latestVersion}
+        </a>
+      </div>`;
+    } else {
+      html += `
+      <div class="version-info-banner">
+        <div class="version-details">
+          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
+          <div class="version-text">
+            <div class="label">Versi Terinstall</div>
+            <div class="version-number">v${localVersion}</div>
+          </div>
+        </div>
+        <div class="status-badge latest">✅ Terkini</div>
+      </div>`;
+    }
     html += `
     <div class="copy-links-container">
       <a href="https://my.unpam.ac.id/presensi/" target="_blank" id="presensi" class="presensi-button">
@@ -2054,6 +2367,39 @@ async function updateForumUI(courseDataList) {
                 .no-notifications { text-align: left; padding: 20px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.03); border-radius: 8px; }
                 .no-notifications p { margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 14px; }
                 .no-notifications small { color: rgba(255, 255, 255, 0.5); font-size: 12px; }
+
+                /* ── Update detail card ── */
+                @keyframes mm-updateIn { from { opacity:0; transform:translateY(-6px) } to { opacity:1; transform:translateY(0) } }
+                .update-banner { border-color: rgba(241,196,15,.3) !important; background: rgba(241,196,15,.07) !important; }
+                .update-detail-card {
+                    background: rgba(241,196,15,.06);
+                    border: 1px solid rgba(241,196,15,.22);
+                    border-radius: 14px;
+                    padding: 16px;
+                    margin-bottom: 14px;
+                    animation: mm-updateIn .4s ease;
+                }
+                .update-detail-header {
+                    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+                }
+                .update-detail-icon { font-size: 24px; }
+                .update-detail-title { font-size: 15px; font-weight: 700; color: #f1c40f; }
+                .update-detail-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+                .update-detail-desc { font-size: 13px; color: #bbb; line-height: 1.6; margin: 0 0 14px; }
+                .update-now-btn {
+                    display: inline-flex; align-items: center; gap: 8px;
+                    background: linear-gradient(135deg, #f1c40f, #e67e22);
+                    color: #1a1200; text-decoration: none;
+                    padding: 10px 20px; border-radius: 10px;
+                    font-weight: 700; font-size: 13px;
+                    box-shadow: 0 4px 18px rgba(241,196,15,.35);
+                    transition: transform .18s, box-shadow .18s;
+                }
+                .update-now-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(241,196,15,.45); }
+                /* Light mode overrides for update card */
+                #token-runner-popup.mentari-light .update-detail-card { background: rgba(250,200,20,.08) !important; border-color: rgba(200,150,0,.2) !important; }
+                #token-runner-popup.mentari-light .update-detail-desc { color: #555 !important; }
+                #token-runner-popup.mentari-light .update-detail-sub { color: #777 !important; }
             `;
             document.head.appendChild(styleElement);
         }
