@@ -1925,10 +1925,20 @@ console.log("Token.js sedang dijalankan!");
     );
     const geminiToggle = document.getElementById("gemini-toggle");
 
-    activationKeyInput.value =
-      localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
-    const storedApiKey = localStorage.getItem("geminiApiKey");
-    geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : "";
+    // Load saved keys from chrome.storage.local (with localStorage fallback)
+    (async () => {
+      try {
+        const result = await chrome.storage.local.get([STORAGE_KEYS.ACTIVATION_KEY, "geminiApiKey"]);
+        activationKeyInput.value = result[STORAGE_KEYS.ACTIVATION_KEY] || localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
+        const storedApiKey = result["geminiApiKey"] || localStorage.getItem("geminiApiKey");
+        geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : "";
+      } catch (e) {
+        console.warn("[Mentari] chrome.storage.local tidak tersedia saat membaca kunci, menggunakan localStorage sebagai fallback:", e);
+        activationKeyInput.value = localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
+        const storedApiKey = localStorage.getItem("geminiApiKey");
+        geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : "";
+      }
+    })();
 
     saveKeysBtn.addEventListener("click", async () => {
       saveKeysBtn.disabled = true;
@@ -1938,32 +1948,43 @@ console.log("Token.js sedang dijalankan!");
       const activationKey = activationKeyInput.value.trim();
       const geminiApiKey = geminiApiKeyInput.value.trim();
 
-      if (activationKey) {
-        const isValid = await validateActivationKeyOnServer(activationKey);
-        if (isValid) {
-          localStorage.setItem(STORAGE_KEYS.ACTIVATION_KEY, activationKey);
-          showCustomAlert(
-            "Kunci Aktivasi berhasil divalidasi dan disimpan!",
-            "success",
-          );
-        } else {
-          showCustomAlert(
-            "Kunci Aktivasi tidak valid. Silakan periksa kembali.",
-            "error",
-          );
-          saveKeysBtn.disabled = false;
-          saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
-          return;
+      try {
+        if (activationKey) {
+          console.log("[Mentari] Memvalidasi Kunci Aktivasi...");
+          const isValid = await validateActivationKeyOnServer(activationKey);
+          if (isValid) {
+            console.log("[Mentari] Kunci Aktivasi valid, menyimpan...");
+            await chrome.storage.local.set({ [STORAGE_KEYS.ACTIVATION_KEY]: activationKey });
+            showCustomAlert(
+              "Kunci Aktivasi berhasil divalidasi dan disimpan!",
+              "success",
+            );
+          } else {
+            showCustomAlert(
+              "Kunci Aktivasi tidak valid. Silakan periksa kembali.",
+              "error",
+            );
+            return;
+          }
         }
-      }
 
-      if (geminiApiKey) {
-        localStorage.setItem("geminiApiKey", btoa(geminiApiKey));
-      }
+        if (geminiApiKey) {
+          console.log("[Mentari] Menyimpan Kunci API Gemini...");
+          await chrome.storage.local.set({ geminiApiKey: btoa(geminiApiKey) });
+        }
 
-      showCustomAlert("Pengaturan berhasil disimpan!", "success");
-      saveKeysBtn.disabled = false;
-      saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
+        console.log("[Mentari] Pengaturan berhasil disimpan.");
+        showCustomAlert("Pengaturan berhasil disimpan!", "success");
+      } catch (error) {
+        console.error("[Mentari] Gagal menyimpan pengaturan:", error);
+        showCustomAlert(
+          "Gagal menyimpan pengaturan. Silakan coba lagi.",
+          "error",
+        );
+      } finally {
+        saveKeysBtn.disabled = false;
+        saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
+      }
     });
 
     autoFinishQuizToggle.addEventListener("change", function () {

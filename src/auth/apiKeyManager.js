@@ -1,6 +1,17 @@
 async function initializeApiKeyManager() {
   console.log("Memeriksa status aktivasi...");
-  const isActivated = localStorage.getItem("mentariModActivated");
+
+  let isActivated = false;
+  let storedApiKey = null;
+  try {
+    const result = await chrome.storage.local.get(["mentariModActivated", "geminiApiKey"]);
+    isActivated = !!result.mentariModActivated;
+    storedApiKey = result.geminiApiKey || null;
+  } catch (e) {
+    console.warn("[Mentari] chrome.storage.local tidak tersedia, fallback ke localStorage:", e);
+    isActivated = !!localStorage.getItem("mentariModActivated");
+    storedApiKey = localStorage.getItem("geminiApiKey");
+  }
 
   // Jika belum diaktivasi, tampilkan popup aktivasi
   if (!isActivated) {
@@ -10,7 +21,6 @@ async function initializeApiKeyManager() {
   }
 
   console.log("Ekstensi sudah aktif. Melanjutkan ke manajer API Key Gemini...");
-  const storedApiKey = localStorage.getItem("geminiApiKey");
 
   if (!storedApiKey) {
     console.log("No API key found, showing popup...");
@@ -78,8 +88,13 @@ function showActivationPopup() {
       const isValid = await validateActivationKeyOnServer(activationKey);
 
       if (isValid) {
-        localStorage.setItem("mentariModActivated", "true");
-        localStorage.setItem("mentariUserKey", activationKey); // Simpan kunci untuk validasi di masa depan
+        try {
+          await chrome.storage.local.set({ mentariModActivated: "true", mentariUserKey: activationKey });
+        } catch (e) {
+          console.warn("[Mentari] Fallback ke localStorage untuk aktivasi:", e);
+          localStorage.setItem("mentariModActivated", "true");
+          localStorage.setItem("mentariUserKey", activationKey);
+        }
         document.getElementById("gemini_activationOverlay").remove();
         initializeApiKeyManager(); // Jalankan kembali inisialisasi untuk lanjut ke API Key Gemini
       } else {
@@ -96,8 +111,13 @@ function showActivationPopup() {
 async function validateActivationKeyOnServer(key) {
   const VALIDATION_SERVER_URL =
     "https://script.google.com/macros/s/AKfycbyToPqaJ_ZNpw0J5AZneVoKdSh5um_zK8gxVIN8aiMpgIQRuwXnWQ9DXrVsnVxwNS5vJg/exec";
+  const TIMEOUT_MS = 15000;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
+    console.log("[Mentari] Menghubungi server validasi...");
     const response = await fetch(VALIDATION_SERVER_URL, {
       method: "POST",
       mode: "cors",
@@ -106,6 +126,7 @@ async function validateActivationKeyOnServer(key) {
         "Content-Type": "text/plain;charset=utf-8",
       },
       body: JSON.stringify({ activationKey: key }),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -116,8 +137,14 @@ async function validateActivationKeyOnServer(key) {
     const data = await response.json();
     return data.status === "valid";
   } catch (error) {
-    console.error("Gagal menghubungi server validasi:", error);
+    if (error.name === "AbortError") {
+      console.error("[Mentari] Validasi timeout setelah", TIMEOUT_MS / 1000, "detik");
+    } else {
+      console.error("Gagal menghubungi server validasi:", error);
+    }
     return false;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

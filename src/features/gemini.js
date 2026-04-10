@@ -943,8 +943,22 @@ async function getAnswerFromGemini(apiKey, question) {
 
 console.log('gemini.js loaded')
 
-// Fungsi untuk mendapatkan API key dari localStorage
+// Cache API key from chrome.storage.local at startup
+let _cachedGeminiApiKey = null;
+if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+  chrome.storage.local.get(['geminiApiKey'], (result) => {
+    if (result.geminiApiKey) {
+      _cachedGeminiApiKey = atob(result.geminiApiKey);
+      console.log('[Mentari] Gemini API key loaded from chrome.storage.local');
+    }
+  });
+}
+
+// Fungsi untuk mendapatkan API key
 function getGeminiApiKey() {
+  // Prefer cached value from chrome.storage.local
+  if (_cachedGeminiApiKey) return _cachedGeminiApiKey;
+  // Fallback to localStorage for backward compatibility
   const storedKey = localStorage.getItem('geminiApiKey')
   return storedKey ? atob(storedKey) : null
 }
