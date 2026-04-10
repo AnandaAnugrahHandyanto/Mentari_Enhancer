@@ -2157,7 +2157,7 @@ console.log("Token.js sedang dijalankan!");
     const localVersion =
       typeof window.mentariModVersion !== "undefined"
         ? window.mentariModVersion
-        : "6.5";
+        : "6.6";
     const latestVersion = updateStatus ? updateStatus.updateAvailable : null;
 
     let html = "";
