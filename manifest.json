@@ -9,7 +9,8 @@
     {
       "matches": ["https://mentari.unpam.ac.id/*", "https://my.unpam.ac.id/*"],
       "js": ["src/utils/haptic.js"],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "world": "MAIN"
     },
     {
       "matches": ["https://mentari.unpam.ac.id/*"],
