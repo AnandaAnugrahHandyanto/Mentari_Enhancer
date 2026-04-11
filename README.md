@@ -119,29 +119,23 @@ Ekstensi ini menghadirkan fitur-fitur canggih yang tidak tersedia secara _defaul
 
 ## 📸 Screenshots
 
+> 📌 _Screenshot belum tersedia. Ganti placeholder di bawah dengan path gambar yang sesuai._
+
 ### Dashboard Utama
 
-> _Tambahkan screenshot dashboard di sini._
-
-![Dashboard](assets/img/screenshot-dashboard.png)
+<!-- ![Dashboard](assets/img/screenshot-dashboard.png) -->
 
 ### Asisten Gemini AI
 
-> _Tambahkan screenshot fitur Gemini AI di sini._
-
-![Gemini Assistant](assets/img/screenshot-gemini.png)
+<!-- ![Gemini Assistant](assets/img/screenshot-gemini.png) -->
 
 ### Rekap Presensi
 
-> _Tambahkan screenshot rekap presensi di sini._
-
-![Rekap Presensi](assets/img/screenshot-presensi.png)
+<!-- ![Rekap Presensi](assets/img/screenshot-presensi.png) -->
 
 ### Bantuan Kuis
 
-> _Tambahkan screenshot fitur bantuan kuis di sini._
-
-![Bantuan Kuis](assets/img/screenshot-quiz.png)
+<!-- ![Bantuan Kuis](assets/img/screenshot-quiz.png) -->
 
 ---
 
@@ -190,7 +184,7 @@ Kami sangat menghargai kontribusi Anda! Silakan buat laporan bug atau ajukan per
 
 ## 📄 Lisensi
 
-Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](LICENSE) untuk informasi lebih lanjut.
+Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/blob/main/LICENSE) untuk informasi lebih lanjut.
 
 ---
 
