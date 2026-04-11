@@ -172,6 +172,10 @@
     }
 
     // Modify the askGemini function to immediately apply answer after generation
+    function getGeminiModel() {
+      return localStorage.getItem('geminiModel') || 'gemini-2.0-flash'
+    }
+
     async function askGemini(question, options, questionId, questionIndex) {
       console.log(
         `Processing question #${questionIndex}: "${question.substring(
@@ -208,14 +212,14 @@ Format jawaban akhir sebagai: "Jawaban: [huruf]"`
         while (retries > 0 && !geminiResult) {
           try {
             const response = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+              `https://generativelanguage.googleapis.com/v1beta/models/${getGeminiModel()}:generateContent?key=${GEMINI_API_KEY}`,
               {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   contents: [{ parts: [{ text: prompt }] }],
                   generationConfig: {
-                    temperature: 0.9, // Lebih deterministik
+                    temperature: 0.1, // Deterministik: nilai rendah agar jawaban konsisten dan akurat
                     maxOutputTokens: 1536,
                     topP: 0.95,
                     topK: 40,
@@ -250,15 +254,15 @@ Format jawaban akhir sebagai: "Jawaban: [huruf]"`
         // Mencari jawaban dengan regex yang lebih ketat
         let answerLetter = null
         const answerPatterns = [
-          /Jawaban\s*:\s*([a-e])/i, // Format utama
-          /\b([a-e])\b\s*$/, // Huruf tunggal di akhir teks
-          /.*(Pilihan [a-e] yang benar adalah|Maka jawabannya adalah)\s*([a-e])/i, // Variasi lainnya
+          { pattern: /Jawaban\s*:\s*([a-e])/i, group: 1 }, // Format utama
+          { pattern: /\b([a-e])\b\s*$/, group: 1 }, // Huruf tunggal di akhir teks
+          { pattern: /.*(Pilihan [a-e] yang benar adalah|Maka jawabannya adalah)\s*([a-e])/i, group: 2 }, // Variasi lainnya
         ]
 
-        for (const pattern of answerPatterns) {
+        for (const { pattern, group } of answerPatterns) {
           const match = answerText.match(pattern)
           if (match) {
-            answerLetter = match[1].toLowerCase()
+            answerLetter = match[group].toLowerCase()
             break
           }
         }
