@@ -1,19 +1,16 @@
 ;(function () {
   'use strict'
 
-  // ─── Inject styles ──────────────────────────────────────────────────────────
+  // ─── Styles ──────────────────────────────────────────────────────────────────
   const style = document.createElement('style')
   style.id = 'mentari-navbar-style'
   style.textContent = `
-    /* Hide the floating toggle buttons – keep expanded panels intact */
-    #geminiChatbotToggle {
-      display: none !important;
-    }
+    /* ── Hide the now-empty collapsed token popup (trigger moved to navbar) ── */
     #token-runner-popup.collapsed {
       display: none !important;
     }
 
-    /* Navbar icon container */
+    /* ── Navbar icon container ──────────────────────────────────────────────── */
     #mentari-navbar-icons {
       display: flex;
       align-items: center;
@@ -22,224 +19,199 @@
       flex-shrink: 0;
     }
 
-    /* Each icon button */
-    .mentari-nav-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
+    /* ── Reset the moved chatbot-toggle so it behaves as an inline nav item ─── */
+    #mentari-navbar-icons .chatbot-toggle {
+      position: static !important;
+      bottom: auto !important;
+      right: auto !important;
+      top: auto !important;
+      left: auto !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+      z-index: auto !important;
       transition: background 0.2s ease, transform 0.2s ease,
-        box-shadow 0.2s ease;
-      position: relative;
+        box-shadow 0.2s ease !important;
+      display: flex !important;
     }
 
-    .mentari-nav-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.35);
-      transform: scale(1.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    #mentari-navbar-icons .chatbot-toggle:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      transform: scale(1.08) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
     }
 
-    .mentari-nav-btn img {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      border-radius: 50%;
-      display: block;
-      pointer-events: none;
+    #mentari-navbar-icons .chatbot-toggle img {
+      width: 24px !important;
+      height: 24px !important;
     }
 
-    /* Tooltip */
-    .mentari-nav-btn::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(18, 18, 18, 0.9);
-      color: #f0f0f0;
-      font-size: 11px;
-      white-space: nowrap;
-      padding: 4px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      z-index: 100000;
+    /* ── Reset the moved popup-toggle so it behaves as an inline nav item ─── */
+    #mentari-navbar-icons .popup-toggle {
+      position: static !important;
+      top: auto !important;
+      left: auto !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      cursor: pointer !important;
+      z-index: auto !important;
+      transition: background 0.2s ease, transform 0.2s ease,
+        box-shadow 0.2s ease !important;
     }
 
-    .mentari-nav-btn:hover::after {
-      opacity: 1;
+    #mentari-navbar-icons .popup-toggle:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      transform: scale(1.08) !important;
     }
 
-    /* Responsive adjustments */
+    #mentari-navbar-icons .popup-toggle img {
+      width: 24px !important;
+      height: 24px !important;
+    }
+
+    /* ── Hide chatbot tooltip and drag handle when inside navbar ─────────── */
+    #mentari-navbar-icons .tooltip,
+    #mentari-navbar-icons .drag-handle {
+      display: none !important;
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
     @media (max-width: 600px) {
       #mentari-navbar-icons {
         gap: 4px;
         margin-right: 4px;
       }
-      .mentari-nav-btn {
-        width: 30px;
-        height: 30px;
+
+      #mentari-navbar-icons .chatbot-toggle,
+      #mentari-navbar-icons .popup-toggle {
+        width: 30px !important;
+        height: 30px !important;
       }
-      .mentari-nav-btn img {
-        width: 20px;
-        height: 20px;
+
+      #mentari-navbar-icons .chatbot-toggle img,
+      #mentari-navbar-icons .popup-toggle img {
+        width: 20px !important;
+        height: 20px !important;
       }
     }
   `
   document.head.appendChild(style)
 
-  // ─── Build icon buttons ──────────────────────────────────────────────────────
-
-  function makeNavBtn(imgSrc, altText, tooltip, onClick) {
-    const btn = document.createElement('button')
-    btn.className = 'mentari-nav-btn'
-    btn.setAttribute('data-tooltip', tooltip)
-    btn.setAttribute('aria-label', tooltip)
-    btn.setAttribute('type', 'button')
-
-    const img = document.createElement('img')
-    img.src = imgSrc
-    img.alt = altText
-    btn.appendChild(img)
-
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation()
-      onClick(e)
-    })
-
-    return btn
-  }
-
-  function createContainer() {
-    const container = document.createElement('div')
-    container.id = 'mentari-navbar-icons'
-
-    // ── Mentari MOD (token tracker) ──
-    const tokenBtn = makeNavBtn(
-      'https://github.com/tonybaloney/vscode-pets/blob/main/media/zappy/yellow_idle_8fps.gif?raw=true',
-      'Mentari MOD',
-      'MENTARI MOD',
-      function () {
-        if (typeof window.toggleTokenPopup === 'function') {
-          window.toggleTokenPopup()
-        }
-      }
-    )
-
-    // ── Gemini Assistant ──
-    const geminiBtn = makeNavBtn(
-      'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/Smileys/Robot.webp',
-      'Gemini',
-      'Gemini Assistant',
-      function () {
-        const chatInterface = document.getElementById('geminiChatbot')
-        if (chatInterface) {
-          const isVisible = chatInterface.style.display !== 'none'
-          chatInterface.style.display = isVisible ? 'none' : 'flex'
-        } else {
-          // Chatbot not yet created – trigger the hidden toggle to initialise it
-          const toggle = document.getElementById('geminiChatbotToggle')
-          if (toggle) {
-            // Temporarily override display so the click handler sees it
-            const prev = toggle.style.display
-            toggle.style.setProperty('display', 'flex')
-            toggle.click()
-            toggle.style.display = prev || ''
-          }
-        }
-      }
-    )
-
-    container.appendChild(tokenBtn)
-    container.appendChild(geminiBtn)
-    return container
-  }
-
-  // ─── Inject into navbar ──────────────────────────────────────────────────────
-
+  // ─── Find the AppBar toolbar and avatar anchor ────────────────────────────────
   /**
-   * Try to locate the navbar toolbar and insert the icon container before the
-   * rightmost interactive element (user avatar / profile button).
-   * Returns true when injection succeeds.
+   * Returns { toolbar, anchor } where:
+   *  - toolbar: the MUI toolbar element inside the fixed AppBar
+   *  - anchor:  the direct child of toolbar that contains the user avatar,
+   *             or null (icons are appended at the end)
+   *
+   * We explicitly require `.MuiAppBar-root` so we never accidentally match a
+   * secondary `<header>` or toolbar inside the main content area.
    */
-  function injectNavbarIcons() {
-    if (document.getElementById('mentari-navbar-icons')) return true
+  function findAppBarTarget() {
+    const appBar = document.querySelector('.MuiAppBar-root')
+    if (!appBar) return null
 
-    // Ordered list of selectors for the MUI toolbar / nav container
-    const toolbarSelectors = [
-      'header .MuiToolbar-root',
-      '.MuiAppBar-root .MuiToolbar-root',
-      'header [role="toolbar"]',
-      'header',
-      'nav',
-    ]
+    // Prefer the Toolbar inside the AppBar; fall back to the AppBar itself.
+    const toolbar =
+      appBar.querySelector('.MuiToolbar-root') ||
+      appBar.querySelector('[role="toolbar"]') ||
+      appBar
 
-    let toolbar = null
-    for (const sel of toolbarSelectors) {
-      toolbar = document.querySelector(sel)
-      if (toolbar) break
-    }
+    // Locate the user avatar to use as an insertion anchor.
+    const avatar = toolbar.querySelector('.MuiAvatar-root')
+    let anchor = null
 
-    if (!toolbar) return false
-
-    const container = createContainer()
-
-    // Prefer to insert just before the last button/avatar in the toolbar so the
-    // icons land next to the profile section.
-    const buttons = toolbar.querySelectorAll(
-      'button, [role="button"], a[href*="profile"], a[href*="akun"]'
-    )
-
-    if (buttons.length > 0) {
-      const lastBtn = buttons[buttons.length - 1]
-      // Walk up until we find a direct child of `toolbar`
-      let anchor = lastBtn
+    if (avatar) {
+      // Walk up until we find the direct child of toolbar that contains the avatar.
+      anchor = avatar
       while (anchor.parentElement && anchor.parentElement !== toolbar) {
         anchor = anchor.parentElement
       }
-      toolbar.insertBefore(container, anchor)
-    } else {
-      toolbar.appendChild(container)
     }
+
+    return { toolbar, anchor }
+  }
+
+  // ─── Move floating elements into the navbar ───────────────────────────────────
+  function moveFloatingElements() {
+    // Bail if already done.
+    if (document.getElementById('mentari-navbar-icons')) return true
+
+    // Require both the AppBar AND at least one floating element to be present.
+    const target = findAppBarTarget()
+    if (!target) return false
+
+    const geminiToggle = document.getElementById('geminiChatbotToggle')
+    const tokenPopup = document.getElementById('token-runner-popup')
+    const tokenToggle = tokenPopup
+      ? tokenPopup.querySelector('.popup-toggle')
+      : null
+
+    if (!geminiToggle && !tokenToggle) return false
+
+    const { toolbar, anchor } = target
+
+    // Build the wrapper container.
+    const navContainer = document.createElement('div')
+    navContainer.id = 'mentari-navbar-icons'
+
+    // Move .popup-toggle (MENTARI MOD) first so it appears leftmost of the two.
+    // Moving only the inner toggle keeps #token-runner-popup in the body so its
+    // expanded panel continues to work with position:fixed as before.
+    if (tokenToggle) {
+      navContainer.appendChild(tokenToggle)
+    }
+
+    // Move #geminiChatbotToggle (Gemini) — all its event listeners travel with it.
+    if (geminiToggle) {
+      // Ensure the element is visible now that it lives in the navbar.
+      geminiToggle.style.removeProperty('display')
+      navContainer.appendChild(geminiToggle)
+    }
+
+    // Insert the container before the avatar anchor (or at the end of the toolbar).
+    toolbar.insertBefore(navContainer, anchor)
 
     return true
   }
 
-  // ─── Wait for the navbar via MutationObserver ────────────────────────────────
-
-  function waitForNavbar() {
-    // Try immediately first
-    if (injectNavbarIcons()) return
+  // ─── Wait for DOM via MutationObserver ────────────────────────────────────────
+  function waitForElements() {
+    if (moveFloatingElements()) return
 
     const observer = new MutationObserver(function (_mutations, obs) {
-      if (injectNavbarIcons()) {
+      if (moveFloatingElements()) {
         obs.disconnect()
       }
     })
 
     observer.observe(document.body, { childList: true, subtree: true })
 
-    // Safety net: stop after 30 s to avoid memory leaks on unexpected pages
+    // Safety net: disconnect after 30 s to avoid leaks on unexpected pages.
+    const OBSERVER_TIMEOUT_MS = 30000
     setTimeout(function () {
       observer.disconnect()
-    }, 30000)
+    }, OBSERVER_TIMEOUT_MS)
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', waitForNavbar)
+    document.addEventListener('DOMContentLoaded', waitForElements)
   } else {
-    waitForNavbar()
+    waitForElements()
   }
 })()
