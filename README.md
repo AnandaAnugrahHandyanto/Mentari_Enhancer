@@ -2,29 +2,29 @@
   <img src="assets/icons/icon.png" width="200" alt="MENTARI Logo">
 </div>
 
-# MENTARI MOD
+# MENTARI ENHANCER
 
 ### ✨ _Manajemen Terpadu Pembelajaran Daring UNPAM yang Ditingkatkan_ ✨
 
 <p align="center">
-<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/actions/workflows/release.yml">
-<img src="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/actions/workflows/release.yml/badge.svg" alt="Auto Release Status">
+<a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/actions/workflows/release.yml">
+<img src="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/actions/workflows/release.yml/badge.svg" alt="Auto Release Status">
 </a>
-<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest">
-<img src="https://img.shields.io/github/v/release/AnandaAnugrahHandyanto/mentari_unpam-mod?style=flat-square&color=blue" alt="Rilis Terbaru">
+<a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest">
+<img src="https://img.shields.io/github/v/release/AnandaAnugrahHandyanto/Mentari_Enhancer?style=flat-square&color=blue" alt="Rilis Terbaru">
 </a>
 <img src="https://img.shields.io/badge/Platform-Chromium-brightgreen?style=flat-square&logo=google-chrome" alt="Platform">
 <img src="https://img.shields.io/badge/Powered%20by-Ananda Anugrah H-blueviolet?style=flat-square" alt="Powered by Ananda Anugrah H">
 </p>
 <p align="center">
-<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/issues">
-<img src="https://img.shields.io/github/issues/AnandaAnugrahHandyanto/mentari_unpam-mod?style=flat-square&color=green" alt="Isu Terbuka">
+<a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues">
+<img src="https://img.shields.io/github/issues/AnandaAnugrahHandyanto/Mentari_Enhancer?style=flat-square&color=green" alt="Isu Terbuka">
 </a>
-<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/stargazers">
-<img src="https://img.shields.io/github/stars/AnandaAnugrahHandyanto/mentari_unpam-mod?style=flat-square" alt="Bintang GitHub">
+<a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/stargazers">
+<img src="https://img.shields.io/github/stars/AnandaAnugrahHandyanto/Mentari_Enhancer?style=flat-square" alt="Bintang GitHub">
 </a>
-<a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/blob/main/LICENSE">
-<img src="https://img.shields.io/github/license/AnandaAnugrahHandyanto/mentari_unpam-mod?style=flat-square" alt="Lisensi GitHub">
+<a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/blob/main/LICENSE">
+<img src="https://img.shields.io/github/license/AnandaAnugrahHandyanto/Mentari_Enhancer?style=flat-square" alt="Lisensi GitHub">
 </a>
 </p>
 </div>
@@ -77,7 +77,7 @@ MENTARI MOD hadir dengan berbagai fitur yang dirancang untuk membantu mahasiswa.
 
 > Langkah-langkah ini berlaku untuk Google Chrome, Microsoft Edge, Brave, dll.
 
-1.  Unduh file **`MentariEnhancer_v6.6.zip`** dari [halaman rilis terbaru](https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest).
+1.  Unduh file **`MentariEnhancer_v6.9.zip`** dari [halaman rilis terbaru](https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest).
 2.  Ekstrak file `.zip` tersebut ke sebuah folder.
 3.  Buka browser Anda dan navigasi ke `chrome://extensions/`.
 4.  Aktifkan **"Mode Pengembang"** (Developer Mode) di pojok kanan atas.
@@ -87,7 +87,7 @@ MENTARI MOD hadir dengan berbagai fitur yang dirancang untuk membantu mahasiswa.
 ### **📱 Android & iOS (Mises Browser)**
 
 1.  Unduh **Mises Browser** dari App Store atau Play Store.
-2.  Buka Mises Browser, unduh file **`MentariEnhancer_v6.6.zip`**.
+2.  Buka Mises Browser, unduh file **`MentariEnhancer_v6.9.zip`**.
 3.  Ketuk menu (tiga titik) dan pilih **"Extensions"**.
 4.  Aktifkan **"Developer Mode"**.
 5.  Klik **"+ (from .zip/.crx/.user.js)"** dan pilih file `.zip` yang sudah diunduh.
@@ -123,7 +123,7 @@ Untuk memperbarui, hapus ekstensi versi lama dari halaman `chrome://extensions/`
 <details>
 <summary><b>🐞 Menemukan bug atau punya ide fitur baru?</b></summary>
 <div style="padding: 10px;">
-Kami sangat menghargai kontribusi Anda! Silakan buat laporan bug atau ajukan permintaan fitur baru melalui halaman <a href="[https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/issues](https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/issues)"><b>Issues</b></a> di GitHub.
+Kami sangat menghargai kontribusi Anda! Silakan buat laporan bug atau ajukan permintaan fitur baru melalui halaman <a href="[https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues](https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues)"><b>Issues</b></a> di GitHub.
 </div>
 </details>
 
