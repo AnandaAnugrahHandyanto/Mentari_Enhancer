@@ -18,7 +18,8 @@
       "js": [
         "src/auth/apiKeyManager.js",
         "src/content/content.js",
-        "src/features/gemini.js"
+        "src/features/gemini.js",
+        "src/content/navbar.js"
       ]
     },
     {
