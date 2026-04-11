@@ -1,9 +1,9 @@
 <div align="center">
   <img src="assets/icons/icon.png" width="160" alt="MENTARI Enhancer Logo">
 
-  # MENTARI ENHANCER
+# MENTARI ENHANCER
 
-  ### ✨ _Manajemen Terpadu Pembelajaran Daring UNPAM yang Ditingkatkan_ ✨
+### ✨ _Manajemen Terpadu Pembelajaran Daring UNPAM yang Ditingkatkan_ ✨
 
   <p>
     <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/actions/workflows/release.yml">
@@ -71,12 +71,12 @@ Ekstensi ini menghadirkan fitur-fitur canggih yang tidak tersedia secara _defaul
 
 ## 🛠️ Tech Stack
 
-| Teknologi | Keterangan |
-|-----------|------------|
-| JavaScript (ES6+) | Bahasa pemrograman utama |
-| Chrome Extension Manifest V3 | Standar ekstensi browser modern |
-| Google Gemini API | Integrasi kecerdasan buatan (AI) |
-| HTML & CSS (Glassmorphism) | Antarmuka pengguna |
+| Teknologi                    | Keterangan                       |
+| ---------------------------- | -------------------------------- |
+| JavaScript (ES6+)            | Bahasa pemrograman utama         |
+| Chrome Extension Manifest V3 | Standar ekstensi browser modern  |
+| Google Gemini API            | Integrasi kecerdasan buatan (AI) |
+| HTML & CSS (Glassmorphism)   | Antarmuka pengguna               |
 
 ---
 
@@ -119,29 +119,34 @@ Ekstensi ini menghadirkan fitur-fitur canggih yang tidak tersedia secara _defaul
 
 ## 📸 Screenshots
 
-### Dashboard Utama
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="assets/img/dashboard.png" width="200"/><br>
+      <b>Dashboard</b>
+    </td>
+    <td align="center">
+      <img src="assets/img/gemini.png" width="200"/><br>
+      <b>Gemini AI</b>
+    </td>
+    <td align="center">
+      <img src="assets/img/presensi.png" width="200"/><br>
+      <b>Presensi</b>
+    </td>
+  </tr>
 
-> _Tambahkan screenshot dashboard di sini._
-
-![Dashboard](assets/img/screenshot-dashboard.png)
-
-### Asisten Gemini AI
-
-> _Tambahkan screenshot fitur Gemini AI di sini._
-
-![Gemini Assistant](assets/img/screenshot-gemini.png)
-
-### Rekap Presensi
-
-> _Tambahkan screenshot rekap presensi di sini._
-
-![Rekap Presensi](assets/img/screenshot-presensi.png)
-
-### Bantuan Kuis
-
-> _Tambahkan screenshot fitur bantuan kuis di sini._
-
-![Bantuan Kuis](assets/img/screenshot-quiz.png)
+  <tr>
+    <td align="center">
+      <img src="assets/img/quiz.png" width="200"/><br>
+      <b>Quiz (1)</b>
+    </td>
+    <td align="center">
+      <img src="assets/img/quiz-.png" width="200"/><br>
+      <b>Quiz (2)</b>
+    </td>
+    <td></td>
+  </tr>
+</table>
 
 ---
 
@@ -190,7 +195,7 @@ Kami sangat menghargai kontribusi Anda! Silakan buat laporan bug atau ajukan per
 
 ## 📄 Lisensi
 
-Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](LICENSE) untuk informasi lebih lanjut.
+Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/blob/main/LICENSE) untuk informasi lebih lanjut.
 
 ---
 
@@ -200,9 +205,9 @@ Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](LICENSE) 
 
 Dibuat dengan ❤️ untuk seluruh mahasiswa Universitas Pamulang.
 
-| **Pengembang Utama** | **Kontributor Backend & Logika** |
-| :------------------: | :------------------------------: |
-| **Lukman Muludin** | **Ananda Anugrah H** |
+|                                                     **Pengembang Utama**                                                      |                                                            **Kontributor Backend & Logika**                                                             |
+| :---------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                                                      **Lukman Muludin**                                                       |                                                                  **Ananda Anugrah H**                                                                   |
 | [![GitHub](https://img.shields.io/badge/GitHub-Lukman754-181717?style=flat-square&logo=github)](https://github.com/Lukman754) | [![GitHub](https://img.shields.io/badge/GitHub-AnandaAnugrahHandyanto-181717?style=flat-square&logo=github)](https://github.com/AnandaAnugrahHandyanto) |
 
 <p>© 2025 Lukman Muludin. All Rights Reserved.</p>
