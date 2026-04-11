@@ -1,4 +1,4 @@
-name: Auto Release
+name: Auto Release with Obfuscation
 
 on:
   push:
@@ -18,6 +18,20 @@ jobs:
           VERSION=$(grep -m1 -oP '(?<=## \[)[0-9]+\.[0-9]+' CHANGELOG.md)
           echo "version=v$VERSION" >> $GITHUB_ENV
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+
+      - name: Install Obfuscator
+        run: npm install -g javascript-obfuscator
+
+      - name: Obfuscate JavaScript Files
+        run: |
+          mkdir dist
+          cp -r assets pages manifest.json version_info.json dist/          
+          javascript-obfuscator ./src --output ./dist/src --compact true --self-defending true --string-array true --identifier-names-generator hexadecimal --rename-globals false
+
       - name: Create Git Tag
         run: |
           git config user.name "github-actions[bot]"
@@ -34,5 +48,7 @@ jobs:
         with:
           tag_name: ${{ env.version }}
           body_path: CHANGELOG.md
+          files: |
+            dist/*.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
