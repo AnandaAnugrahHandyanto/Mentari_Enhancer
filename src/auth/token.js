@@ -1999,10 +1999,9 @@ console.log("Token.js sedang dijalankan!");
       }
     });
     hapticToggle.addEventListener("change", function () {
-      localStorage.setItem(
-        "mentari_haptic_enabled",
-        this.checked ? "true" : "false",
-      );
+      const hapticValue = this.checked ? "true" : "false";
+      localStorage.setItem("mentari_haptic_enabled", hapticValue);
+      console.log("[MentariHaptic] toggle changed, hapticEnabled:", hapticValue);
     });
 
     // Theme selector buttons
