@@ -76,7 +76,7 @@ console.log("Token.js sedang dijalankan!");
       }
 
       const manifestUrl =
-        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/manifest.json?_=" +
+        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/Mentari_Enhancer/main/manifest.json?_=" +
         new Date().getTime();
       const manifestResponse = await fetch(manifestUrl);
       const remoteManifest = await manifestResponse.json();
@@ -112,7 +112,7 @@ console.log("Token.js sedang dijalankan!");
 
     try {
       const versionInfoUrl =
-        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/version_info.json?_=" +
+        "https://raw.githubusercontent.com/AnandaAnugrahHandyanto/Mentari_Enhancer/main/version_info.json?_=" +
         new Date().getTime();
       const versionResponse = await fetch(versionInfoUrl);
       if (!versionResponse.ok) return true;
@@ -227,7 +227,7 @@ console.log("Token.js sedang dijalankan!");
         <div class="fu-icon"><span role="img" aria-label="Warning">⚠️</span></div>
         <h2>Versi Ekstensi Usang</h2>
         <p>Anda menggunakan versi <strong>MENTARI MOD</strong> yang sudah tidak didukung. Silakan perbarui ke versi terbaru untuk melanjutkan menggunakan semua fitur.</p>
-        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="fu-btn">
+        <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest" target="_blank" class="fu-btn">
           <i class="fas fa-download"></i> Update Sekarang
         </a>
       </div>
@@ -492,11 +492,11 @@ console.log("Token.js sedang dijalankan!");
             <h3>Beri Masukan untuk Kami</h3>
             <p>Setiap masukan Anda sangat berarti untuk pengembangan MENTARI MOD.</p>
             <div class="feedback-actions">
-                <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/issues/new?template=bug_report.md&title=[BUG]%20Judul%20Bug" target="_blank" class="feedback-button bug">
+                <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues/new?template=bug_report.md&title=[BUG]%20Judul%20Bug" target="_blank" class="feedback-button bug">
                     <i class="fas fa-bug"></i>
                     <div><span>Laporkan Bug</span><small>Menemukan sesuatu yang tidak berfungsi?</small></div>
                 </a>
-                <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/issues/new?template=feature_request.md&title=[FITUR]%20Saran%20Fitur" target="_blank" class="feedback-button feature">
+                <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues/new?template=feature_request.md&title=[FITUR]%20Saran%20Fitur" target="_blank" class="feedback-button feature">
                     <i class="fas fa-lightbulb"></i>
                     <div><span>Saran Fitur Baru</span><small>Punya ide cemerlang untuk kami?</small></div>
                 </a>
@@ -2189,13 +2189,13 @@ console.log("Token.js sedang dijalankan!");
       html += `
       <div class="version-info-banner update-banner">
         <div class="version-details">
-          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
+          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/Mentari_Enhancer/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
           <div class="version-text">
             <div class="label">Versi Terinstall</div>
             <div class="version-number">v${localVersion}</div>
           </div>
         </div>
-        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="status-badge update-available">
+        <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest" target="_blank" class="status-badge update-available">
           🎉 Update v${latestVersion}
         </a>
       </div>
@@ -2208,7 +2208,7 @@ console.log("Token.js sedang dijalankan!");
           </div>
         </div>
         <p class="update-detail-desc">Dapatkan fitur terbaru, perbaikan bug, dan peningkatan kinerja dengan memperbarui ekstensi sekarang.</p>
-        <a href="https://github.com/AnandaAnugrahHandyanto/mentari_unpam-mod/releases/latest" target="_blank" class="update-now-btn">
+        <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest" target="_blank" class="update-now-btn">
           <i class="fas fa-download"></i> Perbarui ke v${latestVersion}
         </a>
       </div>`;
@@ -2216,7 +2216,7 @@ console.log("Token.js sedang dijalankan!");
       html += `
       <div class="version-info-banner">
         <div class="version-details">
-          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/mentari_unpam-mod/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
+          <img src="https://raw.githubusercontent.com/AnandaAnugrahHandyanto/Mentari_Enhancer/main/assets/icons/icon.png" alt="Version Icon" class="version-icon">
           <div class="version-text">
             <div class="label">Versi Terinstall</div>
             <div class="version-number">v${localVersion}</div>

@@ -12,7 +12,7 @@
     return enabled;
   }
 
-  function triggerHaptic(duration = 30) {
+  function triggerHaptic(duration = 10) {
     const enabled = isHapticEnabled();
     if (!enabled) {
       console.log("[MentariHaptic] triggerHaptic skipped: haptic disabled");
@@ -76,7 +76,6 @@
   }
 
   function onDocumentClick(e) {
-    if (!(e.target instanceof Element)) return;
     const clickable = e.target.closest(
       'button, [role="button"], [role="tab"], [role="menuitem"], ' +
         'input[type="checkbox"], input[type="radio"], ' +
@@ -93,7 +92,7 @@
         vibrate(60);
         break;
       default:
-        triggerHaptic(30);
+        triggerHaptic(10);
         break;
     }
   }
