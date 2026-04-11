@@ -1,7 +1,7 @@
 # Changelog
 
-## [7.0] - 11 April 2026
+## [7.1] - 12 April 2026
 
 ### Added
 
-- Refactor README.md for clarity and professionalism
+- **Code Protection**: Implementation of _JavaScript Obfuscation_ in the _build_ process.

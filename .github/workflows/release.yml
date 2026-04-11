@@ -48,7 +48,6 @@ jobs:
         with:
           tag_name: ${{ env.version }}
           body_path: CHANGELOG.md
-          files: |
-            dist/*.js
+          files: extension-prod.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
