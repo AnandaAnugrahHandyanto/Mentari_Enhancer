@@ -1854,6 +1854,19 @@ console.log("Token.js sedang dijalankan!");
                 <span class="slider round"></span>
               </label>
             </div>
+            <div class="toggle-item">
+              <div class="toggle-info">
+                <i class="fas fa-hand-pointer toggle-icon"></i>
+                <div>
+                  <h4>Haptic Feedback</h4>
+                  <p>Getaran halus saat menyentuh tombol (perangkat mobile).</p>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="haptic-toggle" ${localStorage.getItem("mentari_haptic_enabled") !== "false" ? "checked" : ""}>
+                <span class="slider round"></span>
+              </label>
+            </div>
           </div>
         </div>
         <div class="setting-card animated-card" style="animation-delay: 0.25s;">
@@ -1924,6 +1937,7 @@ console.log("Token.js sedang dijalankan!");
       "auto-fill-questionnaire-toggle",
     );
     const geminiToggle = document.getElementById("gemini-toggle");
+    const hapticToggle = document.getElementById("haptic-toggle");
 
     activationKeyInput.value =
       localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
@@ -1983,6 +1997,14 @@ console.log("Token.js sedang dijalankan!");
       if (geminiPopup) {
         geminiPopup.style.display = "none";
       }
+    });
+    hapticToggle.addEventListener("change", function () {
+      const hapticValue = this.checked ? "true" : "false";
+      localStorage.setItem("mentari_haptic_enabled", hapticValue);
+      console.log(
+        "[MentariHaptic] toggle changed, hapticEnabled:",
+        hapticValue,
+      );
     });
 
     // Theme selector buttons
@@ -2157,7 +2179,7 @@ console.log("Token.js sedang dijalankan!");
     const localVersion =
       typeof window.mentariModVersion !== "undefined"
         ? window.mentariModVersion
-        : "6.6";
+        : "6.9";
     const latestVersion = updateStatus ? updateStatus.updateAvailable : null;
 
     let html = "";
