@@ -1,11 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Mentari Mod",
-  "version": "6.6",
+  "version": "6.9",
   "description": "Ekstensi untuk meningkatkan pengalaman belajar di MENTARI UNPAM dengan fitur pelacakan forum, asisten AI, bantuan quiz, dan manajemen presensi.",
   "permissions": ["scripting", "activeTab", "storage"],
   "host_permissions": ["https://mentari.unpam.ac.id/*"],
   "content_scripts": [
+    {
+      "matches": ["https://mentari.unpam.ac.id/*", "https://my.unpam.ac.id/*"],
+      "js": ["src/utils/haptic.js"],
+      "run_at": "document_start"
+    },
     {
       "matches": ["https://mentari.unpam.ac.id/*"],
       "exclude_matches": ["https://mentari.unpam.ac.id/login"],
@@ -50,6 +55,7 @@
       "resources": [
         "src/auth/token.js",
         "src/auth/apiKeyManager.js",
+        "src/utils/haptic.js",
         "assets/img/crDroid-logo.png"
       ],
       "matches": ["https://mentari.unpam.ac.id/*"],
