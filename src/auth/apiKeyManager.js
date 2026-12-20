@@ -1,30 +1,50 @@
-async function initializeApiKeyManager() {
-  console.log("Memeriksa status aktivasi...");
-  const isActivated = localStorage.getItem("mentariModActivated");
-
-  // Jika belum diaktivasi, tampilkan popup aktivasi
-  if (!isActivated) {
-    console.log("Ekstensi belum diaktivasi, menampilkan popup aktivasi...");
-    showActivationPopup(); // Menampilkan popup baru untuk aktivasi
-    return null;
-  }
-
-  console.log("Ekstensi sudah aktif. Melanjutkan ke manajer API Key Gemini...");
-  const storedApiKey = localStorage.getItem("geminiApiKey");
-
-  if (!storedApiKey) {
-    console.log("No API key found, showing popup...");
-    setTimeout(() => {
-      showApiKeyPopup();
-    }, 1000);
-    return null;
-  }
-
-  console.log("API key found, returning...");
-  return atob(storedApiKey);
+function sendBgMessage(message) {
+  return new Promise((resolve) => {
+    if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.sendMessage) {
+      resolve({ ok: false, error: "Extension runtime tidak tersedia." });
+      return;
+    }
+    chrome.runtime.sendMessage(message, (response) => {
+      if (chrome.runtime.lastError) {
+        resolve({ ok: false, error: chrome.runtime.lastError.message });
+        return;
+      }
+      resolve(response || { ok: false, error: "Tidak ada respons dari background." });
+    });
+  });
 }
 
-function showActivationPopup() {
+(function cleanupLegacyLocalStorage() {
+  try {
+    localStorage.removeItem("mentariModActivated");
+    localStorage.removeItem("mentariUserKey");
+    localStorage.removeItem("geminiApiKey");
+  } catch {}
+})();
+
+async function initializeApiKeyManager() {
+  const session = await sendBgMessage({ type: "MM_CHECK_SESSION" });
+
+  if (!session.ok) {
+    showActivationPopup(session.code === "UPDATE_REQUIRED" ? session.message : null);
+    return false;
+  }
+
+  const keyStatus = await sendBgMessage({ type: "MM_GET_GEMINI_KEY_STATUS" });
+  if (!keyStatus.ok || !keyStatus.hasKey) {
+    setTimeout(() => {
+      showApiKeyPopup();
+    }, 800);
+    return false;
+  }
+
+  if (typeof createChatbotInterface === "function") {
+    createChatbotInterface();
+  }
+  return true;
+}
+
+function showActivationPopup(initialMessage = null) {
   if (document.getElementById("gemini_activationOverlay")) return;
 
   const popupHtml = `
@@ -35,14 +55,24 @@ function showActivationPopup() {
         </div>
         <div class="gemini_popup-content">
           <div style="margin-bottom:15px;font-size:13px;line-height:1.55;">
-            Untuk menggunakan ekstensi ini, Anda memerlukan <strong>Kunci Aktivasi</strong> dari developer.
+            Untuk menggunakan ekstensi ini, Anda memerlukan <strong>Kunci Aktivasi</strong> yang valid dari developer.
           </div>
           <div class="gemini_input-section">
-            <input type="text" id="gemini_activationKeyInput" placeholder="Masukkan Kunci Aktivasi…" style="width:100%;box-sizing:border-box;">
+            <input type="text" id="gemini_activationKeyInput" placeholder="Masukkan Kunci Aktivasi…" autocomplete="off" style="width:100%;box-sizing:border-box;">
           </div>
           <div id="gemini_activationMessage" class="gemini_validation-message"></div>
           <div style="margin-top:16px;display:flex;justify-content:flex-end;">
             <button id="gemini_activateButton">Aktivasi</button>
+          </div>
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);text-align:center;">
+            <div style="font-size:12px;color:rgba(255,255,255,.55);margin-bottom:10px;">
+              Belum punya kunci aktivasi? Hubungi developer:
+            </div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <a href="https://instagram.com/nando_fiingerstyle" target="_blank" rel="noopener noreferrer" class="mm-social-btn mm-ig">Instagram</a>
+              <a href="https://t.me/Savarez77" target="_blank" rel="noopener noreferrer" class="mm-social-btn mm-tg">Telegram</a>
+              <a href="https://github.com/AnandaAnugrahHandyanto" target="_blank" rel="noopener noreferrer" class="mm-social-btn mm-gh">GitHub</a>
+            </div>
           </div>
         </div>
       </div>
@@ -54,6 +84,13 @@ function showActivationPopup() {
   document.body.appendChild(popupElement);
   addApiKeyPopupStyles();
 
+  const messageElement = document.getElementById("gemini_activationMessage");
+  if (initialMessage && messageElement) {
+    messageElement.textContent = initialMessage;
+    messageElement.style.color = "#f44336";
+    messageElement.style.display = "block";
+  }
+
   document
     .getElementById("gemini_activateButton")
     .addEventListener("click", async () => {
@@ -61,9 +98,6 @@ function showActivationPopup() {
       const activationKey = document
         .getElementById("gemini_activationKeyInput")
         .value.trim();
-      const messageElement = document.getElementById(
-        "gemini_activationMessage",
-      );
 
       if (!activationKey) {
         messageElement.textContent = "Kunci Aktivasi tidak boleh kosong.";
@@ -75,16 +109,18 @@ function showActivationPopup() {
       activateButton.textContent = "Memvalidasi...";
       activateButton.disabled = true;
 
-      const isValid = await validateActivationKeyOnServer(activationKey);
+      const result = await sendBgMessage({
+        type: "MM_ACTIVATE",
+        activationKey,
+      });
 
-      if (isValid) {
-        localStorage.setItem("mentariModActivated", "true");
-        localStorage.setItem("mentariUserKey", activationKey); // Simpan kunci untuk validasi di masa depan
-        document.getElementById("gemini_activationOverlay").remove();
-        initializeApiKeyManager(); // Jalankan kembali inisialisasi untuk lanjut ke API Key Gemini
+      if (result.ok) {
+        const overlay = document.getElementById("gemini_activationOverlay");
+        if (overlay) overlay.remove();
+        initializeApiKeyManager();
       } else {
         messageElement.textContent =
-          "Kunci Aktivasi tidak valid atau sudah kedaluwarsa.";
+          result.message || "Kunci Aktivasi tidak valid atau sudah kedaluwarsa.";
         messageElement.style.color = "#f44336";
         messageElement.style.display = "block";
         activateButton.textContent = "Aktivasi";
@@ -93,137 +129,25 @@ function showActivationPopup() {
     });
 }
 
-async function validateActivationKeyOnServer(key) {
-  const VALIDATION_SERVER_URL =
-    "https://script.google.com/macros/s/AKfycbyToPqaJ_ZNpw0J5AZneVoKdSh5um_zK8gxVIN8aiMpgIQRuwXnWQ9DXrVsnVxwNS5vJg/exec";
-
-  try {
-    const response = await fetch(VALIDATION_SERVER_URL, {
-      method: "POST",
-      mode: "cors",
-      credentials: "omit",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8",
-      },
-      body: JSON.stringify({ activationKey: key }),
-    });
-
-    if (!response.ok) {
-      console.error("HTTP error!", response.status, response.statusText);
-      return false;
-    }
-
-    const data = await response.json();
-    return data.status === "valid";
-  } catch (error) {
-    console.error("Gagal menghubungi server validasi:", error);
-    return false;
-  }
-}
-
-// Fungsi untuk memastikan API Key Manager diinisialisasi saat halaman dimuat
-(function () {
-  // Jalankan setelah DOM loaded dalam konteks ekstensi
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", onDOMReady);
-  } else {
-    onDOMReady();
-  }
-
-  function onDOMReady() {
-    // Menunggu sedikit untuk memastikan semua elemen halaman telah dimuat
-    setTimeout(() => {
-      initializeApiKeyManager();
-    }, 1500);
-  }
-})();
-
-function setupApiKeyPopupEventListeners() {
-  // Get elements
-  const saveButton = document.getElementById("gemini_saveApiKeyButton");
-  const apiKeyInput = document.getElementById("gemini_apiKeyInput");
-  const toggleVisibilityButton = document.getElementById(
-    "gemini_toggleApiKeyVisibility",
-  );
-
-  // Toggle API key visibility
-  if (toggleVisibilityButton) {
-    toggleVisibilityButton.addEventListener("click", function () {
-      const input = document.getElementById("gemini_apiKeyInput");
-      if (input.type === "password") {
-        input.type = "text";
-      } else {
-        input.type = "password";
-      }
-    });
-  }
-
-  // Save API key
-  if (saveButton && apiKeyInput) {
-    saveButton.addEventListener("click", function () {
-      const apiKey = apiKeyInput.value.trim();
-
-      if (apiKey) {
-        // Encode and save API key to localStorage
-        localStorage.setItem("geminiApiKey", btoa(apiKey));
-
-        // Remove popup
-        const overlay = document.getElementById("gemini_apiKeyOverlay");
-        if (overlay) {
-          overlay.remove();
-        }
-
-        // Reinitialize chatbot with new API key
-        loadChatbotWithApiKey(apiKey);
-      } else {
-        alert("Silakan masukkan API key yang valid");
-      }
-    });
-  }
-}
-
 function validateApiKey(apiKey) {
-  // Langkah 1: Mengecek format API key menggunakan regex
-  const apiKeyRegex = /^AIza[a-zA-Z0-9_-]{30,}$/;
-
-  if (!apiKeyRegex.test(apiKey)) {
+  if (!apiKey || apiKey.length < 20) {
     return {
       valid: false,
-      message:
-        "Format API key tidak valid. API key harus dimulai dengan 'AIza' diikuti minimal 30 karakter",
+      message: "API key terlalu pendek (minimal 20 karakter).",
     };
   }
 
-  // Periksa panjang minimal 30 karakter
-  if (apiKey.length < 35) {
-    // AIza + minimal 31 karakter
+  if (/\s/.test(apiKey)) {
     return {
       valid: false,
-      message: "API key harus minimal 35 karakter",
+      message: "API key tidak boleh mengandung spasi.",
     };
   }
 
-  // Periksa mengandung huruf besar
-  if (!/[A-Z]/.test(apiKey)) {
+  if (!/^[a-zA-Z0-9._-]+$/.test(apiKey)) {
     return {
       valid: false,
-      message: "API key harus mengandung minimal 1 huruf besar",
-    };
-  }
-
-  // Periksa mengandung huruf kecil
-  if (!/[a-z]/.test(apiKey)) {
-    return {
-      valid: false,
-      message: "API key harus mengandung minimal 1 huruf kecil",
-    };
-  }
-
-  // Periksa mengandung angka
-  if (!/[0-9]/.test(apiKey)) {
-    return {
-      valid: false,
-      message: "API key harus mengandung minimal 1 angka",
+      message: "Format API key mengandung karakter yang tidak valid.",
     };
   }
 
@@ -233,34 +157,25 @@ function validateApiKey(apiKey) {
   };
 }
 
-// Langkah 2: Melakukan request ke Google AI API untuk memverifikasi API key
-
 function showApiKeyPopup() {
-  console.log("Showing API Key popup...");
-  if (document.getElementById("gemini_apiKeyPopup")) {
-    console.log("Popup already exists");
-    return;
-  }
-
-  const savedApiKey = localStorage.getItem("geminiApiKey");
-  const decodedApiKey = savedApiKey ? atob(savedApiKey) : "";
+  if (document.getElementById("gemini_apiKeyPopup")) return;
 
   const popupHtml = `
     <div id="gemini_apiKeyOverlay" class="gemini_api-key-overlay">
       <div id="gemini_apiKeyPopup" class="gemini_api-key-popup">
         <div class="gemini_popup-header">
-          <div>🤖 Gemini API Key</div>
+          <div>🤖 Gemini API Key (BYOK)</div>
         </div>
 
         <div class="gemini_popup-content">
           <div style="margin-bottom:15px;font-size:13px;line-height:1.55;">
-            Masukkan API key dari Google AI Studio untuk menggunakan <strong>Gemini Assistant</strong>.
+            Masukkan API key pribadi Anda dari Google AI Studio untuk menggunakan <strong>Gemini Assistant</strong>.
           </div>
 
           <div class="gemini_tutorial-section">
             <div style="color:#4CAF50;font-weight:600;margin-bottom:8px;font-size:13px;">Tutorial Mendapatkan API Key:</div>
             <ol style="margin:0;padding-left:20px;font-size:12px;line-height:1.7;">
-              <li>Kunjungi <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#4CAF50;text-decoration:none;">Google AI Studio</a></li>
+              <li>Kunjungi <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#4CAF50;text-decoration:none;">Google AI Studio</a></li>
               <li>Login dengan akun Google Anda</li>
               <li>Klik <strong>"Create API Key"</strong></li>
               <li>Copy API key yang diberikan</li>
@@ -270,8 +185,8 @@ function showApiKeyPopup() {
 
           <div class="gemini_input-section">
             <div style="position:relative;width:100%;">
-              <input type="password" id="gemini_apiKeyInput" placeholder="Masukkan API key Anda…" value="${decodedApiKey}" style="width:100%;box-sizing:border-box;padding-right:38px;">
-              <button id="gemini_toggleApiKeyVisibility" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;transition:color .2s;">
+              <input type="password" id="gemini_apiKeyInput" placeholder="Masukkan API key Anda…" autocomplete="off" style="width:100%;box-sizing:border-box;padding-right:38px;">
+              <button id="gemini_toggleApiKeyVisibility" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;transition:color .2s;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
@@ -283,7 +198,7 @@ function showApiKeyPopup() {
           <div id="gemini_validationMessage" class="gemini_validation-message"></div>
 
           <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-            <div style="font-size:12px;opacity:.5;">API key disimpan lokal &amp; dienkripsi.</div>
+            <div style="font-size:12px;opacity:.5;">Disimpan aman di storage ekstensi (terisolasi dari halaman web).</div>
             <button id="gemini_saveApiKeyButton">Simpan</button>
           </div>
         </div>
@@ -296,54 +211,17 @@ function showApiKeyPopup() {
 
   if (document.body) {
     document.body.appendChild(popupElement);
-    console.log("Popup element appended to body");
     addApiKeyPopupStyles();
     setupApiKeyPopupEventListeners();
-  } else {
-    console.error("Document body not found!");
-  }
-}
-
-async function verifyApiKeyWithGoogle(apiKey) {
-  try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models?key=" + apiKey,
-    );
-
-    if (response.ok) {
-      return {
-        valid: true,
-        message: "API key valid dan aktif",
-      };
-    } else {
-      const errorData = await response.json();
-      return {
-        valid: false,
-        message: `API key tidak valid atau expired: ${
-          errorData.error?.message || "Unknown error"
-        }`,
-      };
-    }
-  } catch (error) {
-    return {
-      valid: false,
-      message: `Tidak dapat memverifikasi API key: ${error.message}`,
-    };
   }
 }
 
 function setupApiKeyPopupEventListeners() {
-  // Get elements
   const saveButton = document.getElementById("gemini_saveApiKeyButton");
   const apiKeyInput = document.getElementById("gemini_apiKeyInput");
-  const toggleVisibilityButton = document.getElementById(
-    "gemini_toggleApiKeyVisibility",
-  );
-  const validationMessageElement = document.getElementById(
-    "gemini_validationMessage",
-  );
+  const toggleVisibilityButton = document.getElementById("gemini_toggleApiKeyVisibility");
+  const validationMessageElement = document.getElementById("gemini_validationMessage");
 
-  // Tambahkan styling untuk tampilan pesan validasi yang lebih profesional
   if (validationMessageElement) {
     validationMessageElement.style.padding = "10px 15px";
     validationMessageElement.style.borderRadius = "2px";
@@ -354,127 +232,37 @@ function setupApiKeyPopupEventListeners() {
     validationMessageElement.style.transition = "all 0.3s ease";
   }
 
-  // Toggle API key visibility
-  if (toggleVisibilityButton) {
+  if (toggleVisibilityButton && apiKeyInput) {
     toggleVisibilityButton.addEventListener("click", function () {
-      const input = document.getElementById("gemini_apiKeyInput");
-      if (input.type === "password") {
-        input.type = "text";
-        toggleVisibilityButton.innerHTML = '<i class="fas fa-eye-slash"></i>';
-      } else {
-        input.type = "password";
-        toggleVisibilityButton.innerHTML = '<i class="fas fa-eye"></i>';
-      }
+      apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
     });
   }
 
-  // Save API key
-  if (saveButton && apiKeyInput) {
-    saveButton.addEventListener("click", async function () {
-      saveButton.disabled = true;
-      saveButton.innerHTML =
-        '<i class="fas fa-spinner fa-spin"></i> Verifikasi...';
-
-      const apiKey = apiKeyInput.value.trim();
-
-      // Tampilkan pesan validasi dengan animasi
-      showValidationMessage("Memverifikasi API key...", "info");
-
-      // Validasi format API key
-      const formatValidation = validateApiKey(apiKey);
-      if (!formatValidation.valid) {
-        showValidationMessage(formatValidation.message, "error");
-        resetSaveButton();
-        return;
-      }
-
-      // Verifikasi API key dengan Google AI API
-      const apiValidation = await verifyApiKeyWithGoogle(apiKey);
-      if (apiValidation.valid) {
-        showValidationMessage(apiValidation.message, "success");
-
-        // Encode and save API key to localStorage
-        localStorage.setItem("geminiApiKey", btoa(apiKey));
-
-        // Tampilkan pesan sukses dan tutup popup setelah 2 detik
-        setTimeout(() => {
-          // Remove popup
-          const overlay = document.getElementById("gemini_apiKeyOverlay");
-          if (overlay) {
-            overlay.remove();
-          }
-
-          // Reinitialize chatbot with new API key
-          loadChatbotWithApiKey(apiKey);
-        }, 2000);
-      } else {
-        showValidationMessage(apiValidation.message, "error");
-        resetSaveButton();
-      }
-    });
-
-    // Validasi real-time format saat input berubah
-    apiKeyInput.addEventListener("input", function () {
-      const apiKey = apiKeyInput.value.trim();
-
-      if (apiKey.length === 0) {
-        hideValidationMessage();
-        return;
-      }
-
-      const formatValidation = validateApiKey(apiKey);
-
-      if (formatValidation.valid) {
-        showValidationMessage(
-          formatValidation.message +
-            " (akan diverifikasi saat tombol Simpan ditekan)",
-          "info",
-        );
-      } else {
-        showValidationMessage(formatValidation.message, "error");
-      }
-    });
-  }
-
-  // Fungsi untuk menampilkan pesan validasi dengan styling yang lebih profesional
   function showValidationMessage(message, type) {
     if (!validationMessageElement) return;
-
     validationMessageElement.style.display = "block";
     validationMessageElement.style.opacity = "0";
 
-    // Set warna dan ikon berdasarkan tipe pesan
-    switch (type) {
-      case "success":
-        validationMessageElement.style.backgroundColor = "#e6f7e6";
-        validationMessageElement.style.color = "#2e7d32";
-        validationMessageElement.style.border = "1px solid #b4e6b4";
-        message = '<i class="fas fa-check-circle"></i> ' + message;
-        break;
-      case "error":
-        validationMessageElement.style.backgroundColor = "#fdeded";
-        validationMessageElement.style.color = "#d32f2f";
-        validationMessageElement.style.border = "1px solid #f5c6cb";
-        message = '<i class="fas fa-exclamation-circle"></i> ' + message;
-        break;
-      case "info":
-      default:
-        validationMessageElement.style.backgroundColor = "#e6f0fd";
-        validationMessageElement.style.color = "#1565c0";
-        validationMessageElement.style.border = "1px solid #b3d7ff";
-        message = '<i class="fas fa-info-circle"></i> ' + message;
-        break;
+    if (type === "success") {
+      validationMessageElement.style.backgroundColor = "#e6f7e6";
+      validationMessageElement.style.color = "#2e7d32";
+      validationMessageElement.style.border = "1px solid #b4e6b4";
+    } else if (type === "error") {
+      validationMessageElement.style.backgroundColor = "#fdeded";
+      validationMessageElement.style.color = "#d32f2f";
+      validationMessageElement.style.border = "1px solid #f5c6cb";
+    } else {
+      validationMessageElement.style.backgroundColor = "#e6f0fd";
+      validationMessageElement.style.color = "#1565c0";
+      validationMessageElement.style.border = "1px solid #b3d7ff";
     }
 
-    validationMessageElement.innerHTML = message;
-
-    // Animasi fade in
+    validationMessageElement.textContent = message;
     setTimeout(() => {
       validationMessageElement.style.opacity = "1";
     }, 10);
   }
 
-  // Fungsi untuk menyembunyikan pesan validasi
   function hideValidationMessage() {
     if (!validationMessageElement) return;
     validationMessageElement.style.opacity = "0";
@@ -483,11 +271,66 @@ function setupApiKeyPopupEventListeners() {
     }, 300);
   }
 
-  // Reset tombol simpan ke kondisi awal
   function resetSaveButton() {
     if (!saveButton) return;
     saveButton.disabled = false;
-    saveButton.innerHTML = "Simpan";
+    saveButton.textContent = "Simpan";
+  }
+
+  if (saveButton && apiKeyInput) {
+    saveButton.addEventListener("click", async function () {
+      saveButton.disabled = true;
+      saveButton.textContent = "Verifikasi...";
+
+      const apiKey = apiKeyInput.value.trim();
+      showValidationMessage("Memverifikasi API key melalui server...", "info");
+
+      const formatValidation = validateApiKey(apiKey);
+      if (!formatValidation.valid) {
+        showValidationMessage(formatValidation.message, "error");
+        resetSaveButton();
+        return;
+      }
+
+      const apiValidation = await sendBgMessage({
+        type: "MM_SAVE_GEMINI_KEY",
+        apiKey,
+      });
+
+      if (apiValidation.ok) {
+        showValidationMessage(apiValidation.message || "API key valid dan disimpan.", "success");
+        setTimeout(() => {
+          const overlay = document.getElementById("gemini_apiKeyOverlay");
+          if (overlay) overlay.remove();
+          loadChatbotWithApiKey();
+        }, 1200);
+      } else {
+        showValidationMessage(apiValidation.message || "Gagal memverifikasi API key.", "error");
+        resetSaveButton();
+        if (apiValidation.code === "UNAUTHORIZED" || apiValidation.code === "LICENSE_REVOKED") {
+          const overlay = document.getElementById("gemini_apiKeyOverlay");
+          if (overlay) overlay.remove();
+          showActivationPopup(apiValidation.message);
+        }
+      }
+    });
+
+    apiKeyInput.addEventListener("input", function () {
+      const apiKey = apiKeyInput.value.trim();
+      if (apiKey.length === 0) {
+        hideValidationMessage();
+        return;
+      }
+      const formatValidation = validateApiKey(apiKey);
+      if (formatValidation.valid) {
+        showValidationMessage(
+          formatValidation.message + " (akan diverifikasi saat tombol Simpan ditekan)",
+          "info",
+        );
+      } else {
+        showValidationMessage(formatValidation.message, "error");
+      }
+    });
   }
 }
 
@@ -629,41 +472,45 @@ function addApiKeyPopupStyles() {
       text-decoration: underline;
     }
 
-    .gemini_api-key-popup small,
-    .gemini_api-key-popup [style*="color:#999"] { color: rgba(255,255,255,.45) !important; }
+    .mm-social-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff !important;
+      text-decoration: none !important;
+      transition: transform .15s, opacity .15s;
+    }
+    .mm-social-btn:hover { transform: translateY(-1px); opacity: .9; }
+    .mm-wa { background: #25D366; }
+    .mm-ig { background: linear-gradient(135deg, #f09433, #dc2743, #bc1888); }
+    .mm-tg { background: #229ED9; }
+    .mm-gh { background: #333; border: 1px solid rgba(255,255,255,.15); }
   `;
   document.head.appendChild(styleElement);
 }
 
-function loadChatbotWithApiKey(apiKey) {
-  // Check if chatbot exists and remove if needed
+function loadChatbotWithApiKey() {
   const existingChatbot = document.getElementById("geminiChatbot");
-  if (existingChatbot) {
-    const parentElement = existingChatbot.parentElement;
-    if (parentElement) {
-      parentElement.remove();
-    }
+  if (existingChatbot && existingChatbot.parentElement) {
+    existingChatbot.parentElement.remove();
   }
-
-  // Call the original chatbot initialization function with the new API key
-  createChatbotInterface(apiKey);
+  if (typeof createChatbotInterface === "function") {
+    createChatbotInterface();
+  }
 }
 
-// Function to get API key whenever needed in the application
-function getGeminiApiKey() {
-  const storedKey = localStorage.getItem("geminiApiKey");
-  return storedKey ? atob(storedKey) : null;
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-  // Cek apakah sudah ada API key
-  const storedApiKey = localStorage.getItem("geminiApiKey");
-  if (!storedApiKey) {
-    // Jika belum ada API key, tampilkan popup
-    showApiKeyPopup();
+(function () {
+  function onDOMReady() {
+    setTimeout(() => {
+      initializeApiKeyManager();
+    }, 1000);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onDOMReady);
   } else {
-    // Jika sudah ada API key, inisialisasi chatbot dengan API key yang ada
-    const apiKey = atob(storedApiKey);
-    createChatbotInterface(apiKey);
+    onDOMReady();
   }
-});
+})();

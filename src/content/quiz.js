@@ -1,36 +1,46 @@
 (async () => {
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  // Replace the hardcoded API key with this function
-  function getGeminiApiKey() {
-    // First try to get the API key from apiKeyManager
-    const storedApiKey = localStorage.getItem("geminiApiKey");
+  function sendBgMessage(message) {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage(message, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve({ ok: false, error: chrome.runtime.lastError.message });
+          return;
+        }
+        resolve(res || { ok: false, error: "Tidak ada respons dari background." });
+      });
+    });
+  }
 
-    if (storedApiKey) {
-      return atob(storedApiKey);
+  async function ensureAuthorizedAndReady() {
+    const session = await sendBgMessage({ type: "MM_CHECK_SESSION" });
+    if (!session.ok) {
+      const errorMsg = document.createElement("div");
+      errorMsg.style =
+        "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f44336;color:white;padding:12px 20px;border-radius:6px;box-shadow:0 3px 15px rgba(0,0,0,0.3);z-index:10000;font-family:system-ui;";
+      errorMsg.textContent =
+        "❌ " + (session.message || "Ekstensi belum diaktivasi atau sesi kedaluwarsa.");
+      document.body.appendChild(errorMsg);
+      setTimeout(() => errorMsg.remove(), 5000);
+      throw new Error("Unauthorized session");
     }
 
-    // If not found in localStorage, show an error
-    const errorMsg = document.createElement("div");
-    errorMsg.style =
-      "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f44336;color:white;padding:12px 20px;border-radius:6px;box-shadow:0 3px 15px rgba(0,0,0,0.3);z-index:10000;font-family:system-ui;";
-    errorMsg.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">
-    <span>❌</span>
-    <span>API Key tidak ditemukan. Pastikan Anda telah mengatur API Key di ApiKeyManager.</span>
-  </div>`;
-    document.body.appendChild(errorMsg);
-
-    setTimeout(() => {
-      errorMsg.style.opacity = "0";
-      errorMsg.style.transition = "opacity 0.5s ease";
-      setTimeout(() => errorMsg.remove(), 500);
-    }, 5000);
-
-    throw new Error("Gemini API Key not found in localStorage");
+    const keyStatus = await sendBgMessage({ type: "MM_GET_GEMINI_KEY_STATUS" });
+    if (!keyStatus.ok || !keyStatus.hasKey) {
+      const errorMsg = document.createElement("div");
+      errorMsg.style =
+        "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f44336;color:white;padding:12px 20px;border-radius:6px;box-shadow:0 3px 15px rgba(0,0,0,0.3);z-index:10000;font-family:system-ui;";
+      errorMsg.textContent =
+        "❌ API Key Gemini belum diatur. Silakan atur API Key pribadi Anda terlebih dahulu.";
+      document.body.appendChild(errorMsg);
+      setTimeout(() => errorMsg.remove(), 5000);
+      throw new Error("Gemini API Key not configured");
+    }
   }
 
   try {
-    const GEMINI_API_KEY = getGeminiApiKey();
+    await ensureAuthorizedAndReady();
 
     function createPopup() {
       const popup = document.createElement("div");
@@ -207,30 +217,27 @@ Format jawaban akhir sebagai: "Jawaban: [huruf]"`;
 
         while (retries > 0 && !geminiResult) {
           try {
-            const response = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-lite:generateContent?key=${GEMINI_API_KEY}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: {
-                    temperature: 0.1,
-                    maxOutputTokens: 1536,
-                    topP: 0.95,
-                    topK: 40,
-                  },
-                }),
+            const bgRes = await sendBgMessage({
+              type: "MM_AI_GENERATE",
+              payload: {
+                model: "gemini-3.5-flash-lite",
+                apiVersion: "v1beta",
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.1,
+                  maxOutputTokens: 1536,
+                  topP: 0.95,
+                  topK: 40,
+                },
               },
-            );
+            });
 
-            if (!response.ok) {
-              console.error(`API error: ${response.status}`);
-              throw new Error(`API error: ${response.status}`);
+            if (!bgRes.ok) {
+              console.error(`API error: ${bgRes.error}`);
+              throw new Error(bgRes.error || `API error: ${bgRes.status}`);
             }
 
-            const data = await response.json();
-            geminiResult = data;
+            geminiResult = bgRes.data;
           } catch (error) {
             console.warn(`Retry ${4 - retries}/3: ${error.message}`);
             retries--;

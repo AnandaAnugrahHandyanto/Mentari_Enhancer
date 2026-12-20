@@ -915,27 +915,34 @@ async function getAnswerFromGemini(apiKey, question) {
     parts: [{ text: question }],
   });
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: parts,
-        generationConfig: {
-          temperature: 0.9,
-          maxOutputTokens: 4536,
-          topP: 0.95,
-          topK: 40,
+  const bgResponse = await new Promise((resolve) => {
+    chrome.runtime.sendMessage(
+      {
+        type: "MM_AI_GENERATE",
+        payload: {
+          model: "gemini-3.5-flash-lite",
+          apiVersion: "v1beta",
+          contents: parts,
+          generationConfig: {
+            temperature: 0.9,
+            maxOutputTokens: 4536,
+            topP: 0.95,
+            topK: 40,
+          },
         },
-      }),
-    },
-  );
+      },
+      (res) => resolve(res || { ok: false, error: "Tidak ada respons dari background." }),
+    );
+  });
 
-  const result = await response.json();
+  if (!bgResponse.ok) {
+    throw new Error(bgResponse.error || "Gagal mendapatkan jawaban dari server");
+  }
 
-  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
-    if (result.error) {
+  const result = bgResponse.data;
+
+  if (!result?.candidates?.[0]?.content?.parts?.[0]?.text) {
+    if (result?.error) {
       throw new Error(`API error: ${result.error.message || "Unknown error"}`);
     }
     throw new Error("Gagal mendapatkan jawaban");
@@ -946,10 +953,9 @@ async function getAnswerFromGemini(apiKey, question) {
 
 console.log("gemini.js loaded");
 
-// Fungsi untuk mendapatkan API key dari localStorage
+// API Key dikelola aman di background service worker (chrome.storage.local)
 function getGeminiApiKey() {
-  const storedKey = localStorage.getItem("geminiApiKey");
-  return storedKey ? atob(storedKey) : null;
+  return "managed-by-background";
 }
 
 function setupChatbotEventListeners(encodedApiKey) {

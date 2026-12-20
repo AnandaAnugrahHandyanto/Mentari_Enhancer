@@ -37,35 +37,56 @@ if (window.location.href === 'https://mentari.unpam.ac.id/login') {
     // Tambahkan tombol ke halaman
     document.body.appendChild(button)
 
-    // Fungsi untuk mengklik tombol
-  function clickButton() {
-  // Check if token.js has already been loaded
-  if (window.toggleTokenPopup) {
-    window.toggleTokenPopup()
-  } else {
-    // First load apiKeyManager.js
-    let apiKeyManagerScript = document.createElement('script')
-    apiKeyManagerScript.src = chrome.runtime.getURL('src/auth/apiKeyManager.js')
-    apiKeyManagerScript.onload = function () {
-      // Then load token.js after apiKeyManager.js is loaded
-      let tokenScript = document.createElement('script')
-      tokenScript.src = chrome.runtime.getURL('src/auth/token.js')
-      tokenScript.id = 'mentari-mod-token-script';
-
-      const localVersion = chrome.runtime.getManifest().version;
-      tokenScript.dataset.version = localVersion;
-
-      tokenScript.onload = function () {
-        // Call the toggle function after script loads
-        if (window.toggleTokenPopup) {
-          window.toggleTokenPopup()
-        }
+    // Bridge pesan dari token.js (MAIN world) ke background service worker
+    window.addEventListener('message', (event) => {
+      if (event.source !== window || !event.data || event.data.source !== 'MM_PAGE_BRIDGE') {
+        return
       }
-      document.body.appendChild(tokenScript)
+      const { requestId, payload } = event.data
+      chrome.runtime.sendMessage(payload, (response) => {
+        window.postMessage(
+          {
+            source: 'MM_EXT_BRIDGE',
+            requestId,
+            response: chrome.runtime.lastError
+              ? { ok: false, error: chrome.runtime.lastError.message }
+              : response || { ok: false, error: 'Tidak ada respons.' },
+          },
+          window.location.origin,
+        )
+      })
+    })
+
+    // Fungsi untuk mengklik tombol (hanya muat token.js jika sesi valid di server)
+    async function clickButton() {
+      const session = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: 'MM_CHECK_SESSION' }, (res) => {
+          resolve(res || { ok: false })
+        })
+      })
+      if (!session.ok) {
+        console.log('Sesi belum aktif atau tidak valid di server.')
+        return
+      }
+
+      if (window.toggleTokenPopup) {
+        window.toggleTokenPopup()
+      } else {
+        let tokenScript = document.createElement('script')
+        tokenScript.src = chrome.runtime.getURL('src/auth/token.js')
+        tokenScript.id = 'mentari-mod-token-script'
+
+        const localVersion = chrome.runtime.getManifest().version
+        tokenScript.dataset.version = localVersion
+
+        tokenScript.onload = function () {
+          if (window.toggleTokenPopup) {
+            window.toggleTokenPopup()
+          }
+        }
+        document.body.appendChild(tokenScript)
+      }
     }
-    document.body.appendChild(apiKeyManagerScript)
-  }
-}
     // Tambahkan event listener untuk menjalankan token.js
     button.addEventListener('click', clickButton)
 

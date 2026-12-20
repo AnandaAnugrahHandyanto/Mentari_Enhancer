@@ -1,9 +1,14 @@
 (function () {
-  function getGeminiApiKey() {
-    const storedApiKey = localStorage.getItem("geminiApiKey");
-    if (storedApiKey) return atob(storedApiKey);
-    alert("API Key Gemini tidak ditemukan di localStorage!");
-    throw new Error("Gemini API Key not found in localStorage");
+  function sendBgMessage(message) {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage(message, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve({ ok: false, error: chrome.runtime.lastError.message });
+          return;
+        }
+        resolve(res || { ok: false, error: "Tidak ada respons dari background." });
+      });
+    });
   }
 
   async function askGeminiWithContent(
@@ -11,45 +16,27 @@
     mode = "default",
     prevAnswer = "",
   ) {
-    const GEMINI_API_KEY = getGeminiApiKey();
-    let prompt = "";
-    const hasNumberedQuestions = /\b1\.[\s\S]*2\./.test(content);
-    if (mode === "default") {
-      prompt =
-        `Bacalah diskusi berikut, lalu tuliskan jawaban atau rangkuman yang natural, mengalir, dan mudah dipahami seperti jawaban manusia. Hindari tanda bintang, bullet, atau penomoran. Jika memungkinkan, gunakan satu atau dua paragraf saja, jangan ucapkan "Tentu, ini rangkumannya:\n" atau semacamnya, langsung jawab saja. Jika terdapat soal atau pertanyaan yang berhubungan dengan bahasa pemrograman atau coding, berikan contoh singkat code nya` +
-        (hasNumberedQuestions
-          ? ` Jika terdapat beberapa pertanyaan bernomor (misal: 1. ... 2. ...), jawab setiap pertanyaan secara berurutan. Untuk setiap pertanyaan, awali jawaban dengan angka yang sesuai (misal: 1..., 2..., 3..., dst), lalu tuliskan jawaban natural satu paragraf untuk setiap nomor. Jangan gunakan bullet, penomoran ulang, atau format lain selain angka yang sesuai dengan soal.`
-          : "") +
-        `\n\n${content}\n\nJawaban:`;
-    } else if (mode === "shorten") {
-      prompt = `Ringkas jawaban berikut menjadi lebih singkat, tetap natural dan mudah dipahami, tanpa bullet atau penomoran:\n\n${prevAnswer}`;
-    } else if (mode === "clarify") {
-      prompt = `Perjelas dan buat jawaban berikut lebih mudah dipahami, tetap natural dan tidak seperti AI, tanpa bullet atau penomoran:\n\n${prevAnswer}`;
-    } else if (mode === "lengthen") {
-      prompt = `Perpanjang dan tambahkan detail pada jawaban berikut, tetap natural dan mudah dipahami, tanpa bullet atau penomoran:\n\n${prevAnswer}`;
-    }
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-lite:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 512,
-            topP: 0.95,
-            topK: 40,
-          },
-        }),
+    const bgRes = await sendBgMessage({
+      type: "MM_AI_GENERATE",
+      payload: {
+        model: "gemini-3.5-flash-lite",
+        apiVersion: "v1beta",
+        mode: `discuss_${mode}`,
+        content,
+        prevAnswer,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 512,
+          topP: 0.95,
+          topK: 40,
+        },
       },
-    );
+    });
 
-    if (!response.ok) {
-      throw new Error("Gagal mendapatkan jawaban dari Gemini");
+    if (!bgRes.ok) {
+      throw new Error(bgRes.error || "Gagal mendapatkan jawaban dari Gemini");
     }
-    const data = await response.json();
+    const data = bgRes.data;
     return (
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Tidak ada jawaban dari Gemini."
@@ -102,28 +89,25 @@
               "";
             try {
               const prompt = `Bacalah diskusi berikut, lalu buatkan beberapa saran pertanyaan yang natural, relevan, dan menarik untuk diajukan pada diskusi ini. Hindari bullet, penomoran, dan buat seolah-olah pertanyaan dari manusia. Pisahkan setiap pertanyaan dengan baris baru. Pastikan setiap saran pertanyaan berdiri sendiri, tidak saling terhubung, dan tidak menggunakan kata penghubung seperti 'selain itu', 'terus', 'dan' di awal kalimat.\n\n${content}\n\nSaran pertanyaan:`;
-              const GEMINI_API_KEY = getGeminiApiKey();
-              const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-lite:generateContent?key=${GEMINI_API_KEY}`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                      temperature: 0.7,
-                      maxOutputTokens: 512,
-                      topP: 0.95,
-                      topK: 40,
-                    },
-                  }),
+              const bgRes = await sendBgMessage({
+                type: "MM_AI_GENERATE",
+                payload: {
+                  model: "gemini-3.5-flash-lite",
+                  apiVersion: "v1beta",
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 512,
+                    topP: 0.95,
+                    topK: 40,
+                  },
                 },
-              );
-              if (!response.ok)
+              });
+              if (!bgRes.ok)
                 throw new Error(
-                  "Gagal mendapatkan saran pertanyaan dari Gemini",
+                  bgRes.error || "Gagal mendapatkan saran pertanyaan dari Gemini",
                 );
-              const data = await response.json();
+              const data = bgRes.data;
               let saran =
                 data?.candidates?.[0]?.content?.parts?.[0]?.text ||
                 "Tidak ada saran pertanyaan.";

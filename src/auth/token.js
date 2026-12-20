@@ -1939,10 +1939,33 @@ console.log("Token.js sedang dijalankan!");
     const geminiToggle = document.getElementById("gemini-toggle");
     const hapticToggle = document.getElementById("haptic-toggle");
 
-    activationKeyInput.value =
-      localStorage.getItem(STORAGE_KEYS.ACTIVATION_KEY) || "";
-    const storedApiKey = localStorage.getItem("geminiApiKey");
-    geminiApiKeyInput.value = storedApiKey ? atob(storedApiKey) : "";
+    function sendToExtensionBg(payload) {
+      return new Promise((resolve) => {
+        const requestId = "mm_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        const handler = (event) => {
+          if (
+            event.source !== window ||
+            !event.data ||
+            event.data.source !== "MM_EXT_BRIDGE" ||
+            event.data.requestId !== requestId
+          ) {
+            return;
+          }
+          window.removeEventListener("message", handler);
+          resolve(event.data.response);
+        };
+        window.addEventListener("message", handler);
+        window.postMessage(
+          { source: "MM_PAGE_BRIDGE", requestId, payload },
+          window.location.origin,
+        );
+      });
+    }
+
+    activationKeyInput.value = "";
+    activationKeyInput.placeholder = "Masukkan kunci aktivasi baru (opsional)";
+    geminiApiKeyInput.value = "";
+    geminiApiKeyInput.placeholder = "Masukkan API key Gemini baru (opsional)";
 
     saveKeysBtn.addEventListener("click", async () => {
       saveKeysBtn.disabled = true;
@@ -1953,16 +1976,19 @@ console.log("Token.js sedang dijalankan!");
       const geminiApiKey = geminiApiKeyInput.value.trim();
 
       if (activationKey) {
-        const isValid = await validateActivationKeyOnServer(activationKey);
-        if (isValid) {
-          localStorage.setItem(STORAGE_KEYS.ACTIVATION_KEY, activationKey);
+        const res = await sendToExtensionBg({
+          type: "MM_ACTIVATE",
+          activationKey,
+        });
+        if (res && res.ok) {
           showCustomAlert(
-            "Kunci Aktivasi berhasil divalidasi dan disimpan!",
+            "Kunci Aktivasi berhasil divalidasi oleh server!",
             "success",
           );
+          activationKeyInput.value = "";
         } else {
           showCustomAlert(
-            "Kunci Aktivasi tidak valid. Silakan periksa kembali.",
+            res?.message || "Kunci Aktivasi tidak valid. Silakan periksa kembali.",
             "error",
           );
           saveKeysBtn.disabled = false;
@@ -1972,7 +1998,20 @@ console.log("Token.js sedang dijalankan!");
       }
 
       if (geminiApiKey) {
-        localStorage.setItem("geminiApiKey", btoa(geminiApiKey));
+        const res = await sendToExtensionBg({
+          type: "MM_SAVE_GEMINI_KEY",
+          apiKey: geminiApiKey,
+        });
+        if (!res || !res.ok) {
+          showCustomAlert(
+            res?.message || "Gagal memverifikasi Gemini API key.",
+            "error",
+          );
+          saveKeysBtn.disabled = false;
+          saveKeysBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Kunci';
+          return;
+        }
+        geminiApiKeyInput.value = "";
       }
 
       showCustomAlert("Pengaturan berhasil disimpan!", "success");
