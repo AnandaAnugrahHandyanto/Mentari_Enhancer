@@ -657,23 +657,24 @@ function addFloatingButton() {
     button.id = 'presensiButton'
     button.textContent = 'Lihat Presensi'
     button.style.cssText = `
-      padding: 10px 16px;
-      background-color: #0070f3;
-      color: white;
-      border: none;
-      border-radius: 7px;
+      padding: 9px 14px;
+      background-color: #007AFF;
+      color: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
       cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
       font-weight: 500;
-      font-size: 14px;
-      transition: background 0.2s;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      transition: background-color 0.15s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
     `
     button.onmouseover = function () {
-      this.style.backgroundColor = '#0059b2'
+      this.style.backgroundColor = '#0062CC'
     }
     button.onmouseout = function () {
-      this.style.backgroundColor = '#0070f3'
+      this.style.backgroundColor = '#007AFF'
     }
     button.onclick = function () {
       this.disabled = true

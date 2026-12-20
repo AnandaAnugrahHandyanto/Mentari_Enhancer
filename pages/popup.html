@@ -1,35 +1,253 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Token Runner</title>
+    <title>Mentari Mod</title>
     <style>
+      :root,
+      [data-theme="light"] {
+        --bg-window: #f6f6f8;
+        --bg-titlebar: #ececee;
+        --bg-surface: #ffffff;
+        --border: rgba(0, 0, 0, 0.11);
+        --text-primary: #1d1d1f;
+        --text-secondary: #515154;
+        --accent: #007aff;
+        --accent-hover: #0062cc;
+        --accent-text: #ffffff;
+        --hover-bg: rgba(0, 0, 0, 0.05);
+        --active-bg: rgba(0, 0, 0, 0.09);
+      }
+
+      [data-theme="dark"] {
+        --bg-window: #1e1e20;
+        --bg-titlebar: #262629;
+        --bg-surface: #2a2a2d;
+        --border: rgba(255, 255, 255, 0.11);
+        --text-primary: #f5f5f7;
+        --text-secondary: #a1a1a6;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --accent-text: #ffffff;
+        --hover-bg: rgba(255, 255, 255, 0.07);
+        --active-bg: rgba(255, 255, 255, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        width: 200px;
-        padding: 10px;
+        margin: 0;
+        width: 280px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+          "Segoe UI", system-ui, sans-serif;
+        background: var(--bg-window);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
       }
 
-      button {
-        background: #007bff;
-        color: white;
+      .titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 0 12px;
+        background: var(--bg-titlebar);
+        border-bottom: 1px solid var(--border);
+        user-select: none;
+      }
+
+      .traffic-lights {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .tl {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 0.5px solid rgba(0, 0, 0, 0.16);
+      }
+      .tl-close { background: #ff5f57; }
+      .tl-min   { background: #febc2e; }
+      .tl-max   { background: #28c840; }
+
+      .titlebar-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
         border: none;
-        padding: 10px;
-        width: 100%;
-        border-radius: 5px;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
         cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
       }
 
-      button:hover {
-        background: #0056b3;
+      .theme-toggle:hover {
+        background: var(--hover-bg);
+        color: var(--text-primary);
+      }
+
+      .theme-toggle:active {
+        background: var(--active-bg);
+      }
+
+      .theme-toggle:focus-visible,
+      .primary-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      main {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .panel-heading {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .panel-desc {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+
+      .primary-btn {
+        width: 100%;
+        min-height: 36px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .primary-btn:hover {
+        background: var(--accent-hover);
+      }
+
+      .primary-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .theme-toggle,
+        .primary-btn {
+          transition: none;
+        }
       }
     </style>
   </head>
   <body>
-    <h3>Jalankan Token</h3>
-    <button id="runToken">Jalankan</button>
+    <header class="titlebar">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="tl tl-close"></span>
+        <span class="tl tl-min"></span>
+        <span class="tl tl-max"></span>
+      </div>
+      <h1 class="titlebar-title">Mentari Mod</h1>
+      <button
+        id="themeToggle"
+        type="button"
+        class="theme-toggle"
+        aria-label="Ubah tema terang atau gelap"
+        title="Ubah tema"
+      ></button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2 class="panel-heading">Token Runner</h2>
+        <p class="panel-desc">
+          Jalankan panel Mentari Mod pada tab MENTARI UNPAM yang sedang aktif.
+        </p>
+        <button id="runToken" type="button" class="primary-btn">
+          Jalankan Token
+        </button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const KEY = "mm-macos-theme";
+        const root = document.documentElement;
+        const btn = document.getElementById("themeToggle");
+
+        function renderIcon(mode) {
+          const isDark = mode === "dark";
+          btn.setAttribute("aria-pressed", String(isDark));
+          btn.setAttribute(
+            "title",
+            isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"
+          );
+          btn.innerHTML = isDark
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        }
+
+        function setMode(mode) {
+          const resolved = mode === "dark" ? "dark" : "light";
+          root.setAttribute("data-theme", resolved);
+          renderIcon(resolved);
+          try {
+            localStorage.setItem(KEY, resolved);
+          } catch (_) {}
+          try {
+            if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+              chrome.storage.local.set({ [KEY]: resolved });
+            }
+          } catch (_) {}
+        }
+
+        const initial =
+          localStorage.getItem(KEY) ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        setMode(initial);
+
+        btn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          setMode(next);
+        });
+      })();
+    </script>
     <script src="script.js"></script>
   </body>
 </html>

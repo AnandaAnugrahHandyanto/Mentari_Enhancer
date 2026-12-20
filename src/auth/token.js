@@ -305,7 +305,7 @@ console.log("Token.js sedang dijalankan!");
         #catatan-mentari-container { background-color: #2a2a2a; border: 1px solid #444; border-radius: 8px; padding: 15px; margin-top: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); color: #f0f0f0; }
         #catatan-mentari-container h3 { margin-top: 0; color: #f0f0f0; border-bottom: 1px solid #444; padding-bottom: 10px; }
         #catatan-mentari-textarea { width: 100%; min-height: 120px; box-sizing: border-box; background-color: #1e1e1e; color: #f0f0f0; border: 1px solid #555; border-radius: 4px; padding: 10px; font-size: 14px; margin-bottom: 10px; }
-        #catatan-mentari-simpan-btn { background-color: #0070f3; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #catatan-mentari-simpan-btn { background-color: #FF6B00; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
     `;
     const styleElement = document.createElement("style");
     styleElement.id = "catatan-mentari-styles";
@@ -449,18 +449,53 @@ console.log("Token.js sedang dijalankan!");
     popup.id = "token-runner-popup";
     popup.className = "collapsed";
     popup.innerHTML = `
-    <div class="popup-toggle" id="popup-toggle">
-      <img src="https://github.com/tonybaloney/vscode-pets/blob/main/media/zappy/yellow_idle_8fps.gif?raw=true" alt="Mentaru" />
+    <div class="popup-toggle" id="popup-toggle" title="Buka Mentari Mod">
+      <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="mmBoltGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFD08A"/>
+            <stop offset="0.5" stop-color="#FF7A00"/>
+            <stop offset="1" stop-color="#E04800"/>
+          </linearGradient>
+        </defs>
+        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="url(#mmBoltGrad)" stroke-width="2.4" fill="rgba(255,122,0,0.12)"/>
+        <path d="M35 13L18 35H31L28 51L46 28H33L35 13Z" fill="url(#mmBoltGrad)"/>
+      </svg>
       <div class="glow-point"></div>
     </div>
     <div class="token-loading-bar"></div>
     <div class="popup-content">
-      <div class="popup-header">
+      <div class="mm-token-bg-holo" aria-hidden="true">
+        <div class="mm-token-bg-orb"></div>
+        <div class="mm-token-bg-ring"></div>
+        <svg class="mm-token-bg-ico" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="60,8 108,35 108,85 60,112 12,85 12,35" stroke="#FF7A00" stroke-width="1.5" fill="rgba(255,122,0,0.04)"/>
+          <polygon points="60,8 108,35 60,60" stroke="#FFB347" stroke-width="1"/>
+          <polygon points="60,8 12,35 60,60" stroke="#FF7A00" stroke-width="1"/>
+          <polygon points="12,35 12,85 60,60" stroke="#FF5500" stroke-width="1"/>
+          <polygon points="108,35 108,85 60,60" stroke="#FFB347" stroke-width="1"/>
+          <polygon points="12,85 60,112 60,60" stroke="#FF7A00" stroke-width="1"/>
+          <polygon points="108,85 60,112 60,60" stroke="#FF5500" stroke-width="1"/>
+          <circle cx="60" cy="60" r="4" fill="#FFB347"/>
+        </svg>
+        <div class="mm-token-helix">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="popup-header mm-token-macos-header">
+        <div class="mm-tl-group" aria-hidden="true">
+          <span class="mm-tl-dot mm-tl-r"></span>
+          <span class="mm-tl-dot mm-tl-y"></span>
+          <span class="mm-tl-dot mm-tl-g"></span>
+        </div>
         <span class="popup-title">MENTARI <strong>MOD</strong></span>
-        <div class="token-popup-actions">
+        <div class="token-popup-actions" style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="mm-theme-toggle" aria-label="Ubah tema terang atau gelap" title="Ubah tema"></button>
           <button id="token-reset-btn" title="Reset Cache & Track Ulang"><i class="fa-solid fa-rotate-right fa-fw"></i></button>
         </div>
       </div>
+      <div class="mm-macos-split">
       <div class="token-tabs">
         <button class="token-tab active" data-tab="forum-data"><i class="fas fa-comments fa-fw"></i><span>Forum</span></button>
         <button class="token-tab" data-tab="student-data"><i class="fas fa-users fa-fw"></i><span>Mahasiswa</span></button>
@@ -476,21 +511,27 @@ console.log("Token.js sedang dijalankan!");
           <div id="forum-list"></div>
         </div>
         <div class="token-tab-content" id="notifications-tab">
-          <div class="token-info-section"><p>Balasan Forum Diskusi Terbaru</p></div>
+          <div class="token-info-section">
+            <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:600;">Notifikasi Forum</h3>
+            <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#515154);">Pantau balasan terbaru dari dosen dan teman sekelas di forum diskusi.</p>
+          </div>
           <div id="notifications-list"></div>
         </div>
         <div class="token-tab-content" id="student-data-tab"></div>
         <div class="token-tab-content" id="notes-data-tab">
           <div class="token-info-section centered-box">
             <i class="fas fa-feather-alt big-icon"></i>
-            <p>Buat catatan pribadi untuk mata kuliah yang sedang dibuka.</p>
-            <button id="add-notes-section-btn" class="token-button"><i class="fas fa-plus"></i> Tambahkan Catatan</button>
+            <h3 style="margin:0;font-size:16px;font-weight:600;">Catatan Kuliah</h3>
+            <p style="margin:0;max-width:340px;">Simpan ringkasan materi, tenggat tugas, atau poin penting untuk mata kuliah yang sedang dibuka.</p>
+            <button id="add-notes-section-btn" class="token-button"><i class="fas fa-plus"></i> Buat Catatan Baru</button>
           </div>
         </div>
         <div class="token-tab-content" id="feedback-data-tab">
           <div class="feedback-container">
-            <h3>Beri Masukan untuk Kami</h3>
-            <p>Setiap masukan Anda sangat berarti untuk pengembangan MENTARI MOD.</p>
+            <div class="token-info-section" style="margin-bottom:4px;">
+              <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:600;">Pusat Masukan &amp; Bantuan</h3>
+              <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#515154);">Laporkan kendala teknis atau ajukan ide fitur baru untuk pengembangan MENTARI MOD.</p>
+            </div>
             <div class="feedback-actions">
                 <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues/new?template=bug_report.md&title=[BUG]%20Judul%20Bug" target="_blank" class="feedback-button bug">
                     <i class="fas fa-bug"></i>
@@ -503,6 +544,7 @@ console.log("Token.js sedang dijalankan!");
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   `;
@@ -649,7 +691,7 @@ console.log("Token.js sedang dijalankan!");
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.2); transition: .4s; }
         .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; }
-        input:checked + .slider { background: linear-gradient(90deg, #3498db, #9b59b6, #3498db); background-size: 300% 300%; animation: sliderGradient 3s linear infinite; }
+        input:checked + .slider { background: linear-gradient(90deg, #FF6B00, #FF9E2C, #FF6B00); background-size: 300% 300%; animation: sliderGradient 3s linear infinite; }
         @keyframes sliderGradient { 0%   { background-position: 0% 50%; } 50%  { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
         input:checked + .slider:before { transform: translateX(26px); }
         .slider.round { border-radius: 24px; }
@@ -668,20 +710,56 @@ console.log("Token.js sedang dijalankan!");
             border-radius: 18px;
             overflow: hidden;
             cursor: move;
-            background: rgba(18, 18, 18, 0.85);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            background: rgba(20, 18, 26, 0.58);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 145, 40, 0.28);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
             transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         #token-runner-popup.collapsed {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            bottom: 22px !important;
+            left: 20px !important;
+            top: auto !important;
+            right: auto !important;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 158, 44, 0.35), rgba(18, 16, 24, 0.82)) !important;
+            border: 1px solid rgba(255, 158, 44, 0.45) !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(255, 107, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
         }
+        #token-runner-popup.collapsed .popup-toggle {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background: transparent;
+        }
+        .mm-header-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            margin: 0 4px;
+            border-radius: 10px;
+            background: rgba(255, 107, 0, 0.16);
+            border: 1px solid rgba(255, 145, 40, 0.35);
+            color: #FF9E2C;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.2s ease;
+        }
+        .mm-header-dock-btn:hover {
+            background: rgba(255, 107, 0, 0.28);
+            box-shadow: 0 0 12px rgba(255, 107, 0, 0.35);
+            transform: translateY(-1px);
+        }
+        .mm-header-dock-btn img { width: 18px; height: 18px; border-radius: 4px; }
         
         .popup-toggle {
             width: 60px;
@@ -701,15 +779,17 @@ console.log("Token.js sedang dijalankan!");
         .popup-toggle img { width: 35px; height: 35px; }
         .glow-point {
             width: 12px; height: 12px;
-            background: #2ecc71;
+            background: #FF7A00;
             border-radius: 50%;
             position: absolute;
             top: 6px; right: 6px;
-            border: 2px solid #121212;
-            box-shadow: 0 0 10px #2ecc71, 0 0 20px #2ecc71;
+            border: 2px solid #121218;
+            box-shadow: 0 0 10px #FF7A00, 0 0 20px #FF7A00;
         }
 
         .popup-content {
+            position: relative;
+            z-index: 1;
             display: flex;
             flex-direction: column;
             opacity: 0;
@@ -727,19 +807,93 @@ console.log("Token.js sedang dijalankan!");
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 19px 20px 12px 75px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 16px 12px 72px;
+            background: linear-gradient(180deg, rgba(255,107,0,0.10) 0%, rgba(18,18,24,0.95) 100%);
+            border-bottom: 1px solid rgba(255, 122, 0, 0.18);
             flex-shrink: 0;
+            gap: 10px;
+        }
+        .mm-tl-group { display: flex; align-items: center; gap: 6px; }
+        .mm-tl-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mm-tl-r { background: #FF5F56; }
+        .mm-tl-y { background: #FFBD2E; }
+        .mm-tl-g { background: #27C93F; }
+        .token-popup-actions { display: flex; align-items: center; gap: 8px; }
+        .mm-token-bg-holo {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            perspective: 600px;
+        }
+        .mm-token-bg-orb {
+            position: absolute;
+            width: 240px; height: 240px;
+            top: 52%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.20) 0%, transparent 70%);
+            filter: blur(20px);
+        }
+        .mm-token-bg-ring {
+            position: absolute;
+            width: 250px; height: 250px;
+            top: 52%; left: 50%;
+            margin: -125px 0 0 -125px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 145, 40, 0.22);
+            animation: mm-t-ring 12s linear infinite;
+        }
+        @keyframes mm-t-ring {
+            0%   { transform: rotateX(68deg) rotateZ(0deg); }
+            100% { transform: rotateX(68deg) rotateZ(360deg); }
+        }
+        .mm-token-bg-ico {
+            position: absolute;
+            width: 190px; height: 190px;
+            top: 52%; left: 50%;
+            margin: -95px 0 0 -95px;
+            opacity: 0.26;
+            animation: mm-t-ico 18s linear infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes mm-t-ico {
+            0%   { transform: rotateY(0deg) rotateX(12deg) rotateZ(0deg); }
+            100% { transform: rotateY(360deg) rotateX(12deg) rotateZ(360deg); }
+        }
+        .mm-token-helix {
+            position: absolute;
+            bottom: 18px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; align-items: center; gap: 8px;
+            opacity: 0.35;
+        }
+        .mm-token-helix span {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: #FF9E2C;
+            box-shadow: 0 0 6px rgba(255,107,0,0.75);
+            animation: mm-t-helix 1.6s ease-in-out infinite;
+        }
+        .mm-token-helix span:nth-child(2) { animation-delay: 0.15s; }
+        .mm-token-helix span:nth-child(3) { animation-delay: 0.30s; }
+        .mm-token-helix span:nth-child(4) { animation-delay: 0.45s; }
+        .mm-token-helix span:nth-child(5) { animation-delay: 0.60s; }
+        .mm-token-helix span:nth-child(6) { animation-delay: 0.75s; }
+        .mm-token-helix span:nth-child(7) { animation-delay: 0.90s; }
+        .mm-token-helix span:nth-child(8) { animation-delay: 1.05s; }
+        @keyframes mm-t-helix {
+            0%, 100% { transform: translateY(-5px) scale(0.75); opacity: 0.45; }
+            50%      { transform: translateY(5px) scale(1.15); opacity: 1; }
         }
         .popup-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #f0f0f0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #F4F4F6;
         }
         .popup-title strong {
-            font-weight: 700;
-            background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
-            background-size: 300% 300%;
+            font-weight: 800;
+            background: linear-gradient(90deg, #FF6B00, #FFB347, #FF6B00);
+            background-size: 200% 200%;
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
@@ -753,10 +907,10 @@ console.log("Token.js sedang dijalankan!");
         }
 
         #token-reset-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 107, 0, 0.14);
+            border: 1px solid rgba(255, 145, 40, 0.30);
             cursor: pointer;
-            color: #3bff05ff;
+            color: #FF9E2C;
             width: 32px;
             height: 32px;
             border-radius: 50%;
@@ -777,7 +931,7 @@ console.log("Token.js sedang dijalankan!");
             top: 0; left: 0;
             height: 2px;
             width: 0%;
-            background: rgba(0, 255, 55, 1);
+            background: #FF6B00;
             z-index: 10003;
             display: none;
         }
@@ -815,7 +969,7 @@ console.log("Token.js sedang dijalankan!");
             color: #fff;
         }
         .token-tab.active i {
-          background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
+          background: linear-gradient(90deg, #FF7A00, #FFB347, #FF7A00);
           background-size: 300% 300%;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -868,7 +1022,7 @@ console.log("Token.js sedang dijalankan!");
         }
         .big-icon { font-size: 48px; margin-bottom: 16px; color: rgba(255, 255, 255, 0.1); }
         .token-button {
-          background: linear-gradient(90deg, #3498db, #8e44ad, #3498db);
+          background: linear-gradient(90deg, #FF7A00, #E05200, #FF7A00);
           background-size: 300% 300%;
           color: #fff;
           border: none;
@@ -939,7 +1093,7 @@ console.log("Token.js sedang dijalankan!");
             border-radius: 8px; padding: 12px; margin-top: 8px;
         }
         .item-icon {
-            background: linear-gradient(145deg, #3498db, #8e44ad);
+            background: linear-gradient(145deg, #FF7A00, #E05200);
             width: 36px; height: 36px; border-radius: 50%; display: flex;
             align-items: center; justify-content: center; margin-right: 12px;
             color: white; flex-shrink: 0;
@@ -970,7 +1124,7 @@ console.log("Token.js sedang dijalankan!");
             inset: 0;
             border-radius: 10px;
             padding: 2px;
-            background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
+            background: linear-gradient(90deg, #FF7A00, #FFB347, #FF7A00);
             background-size: 300% 300%;
             animation: none;
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -1032,7 +1186,7 @@ console.log("Token.js sedang dijalankan!");
             height: 80px;
             border-radius: 50%;
             border: 4px solid #1a1a1a;
-            background: linear-gradient(145deg, #3498db, #8e44ad);
+            background: linear-gradient(145deg, #FF7A00, #E05200);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1047,7 +1201,7 @@ console.log("Token.js sedang dijalankan!");
         }
         .user-name { margin: 0; font-size: 18px; color: #f0f0f0; }
         .user-nim { margin: 4px 0 8px 0; font-size: 14px; color: #888; }
-        .user-role-badge { background: rgba(255, 255, 255, 0.1); background-clip: padding-box; color: transparent; background-image: linear-gradient(90deg, #3498db, #9b59b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+        .user-role-badge { background: rgba(255, 255, 255, 0.1); background-clip: padding-box; color: transparent; background-image: linear-gradient(90deg, #FF7A00, #FFB347); -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
         .card-header-title {
             display: flex;
             align-items: center;
@@ -1063,7 +1217,7 @@ console.log("Token.js sedang dijalankan!");
             color: #eee;
         }
         .card-icon {
-            background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
+            background: linear-gradient(90deg, #FF7A00, #FFB347, #FF7A00);
             background-size: 300% 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -1102,7 +1256,7 @@ console.log("Token.js sedang dijalankan!");
             transition: all 0.2s ease;
         }
         .settings-input:focus {
-            border-color: #3498db;
+            border-color: #FF7A00;
             background: rgba(0,0,0,0.4);
             box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
         }
@@ -1156,7 +1310,7 @@ console.log("Token.js sedang dijalankan!");
             margin-left: 12px;
             transition: color 0.2s ease;
         }
-        .dev-links a:hover { color: #3498db; }
+        .dev-links a:hover { color: #FF7A00; }
         .love-footer {
             text-align: center;
             font-size: 13px;
@@ -1197,7 +1351,7 @@ console.log("Token.js sedang dijalankan!");
         .stat-icon {
           font-size: 20px;
           margin-bottom: 4px;
-          background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
+          background: linear-gradient(90deg, #FF7A00, #FFB347, #FF7A00);
           background-size: 300% 300%;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -1261,7 +1415,7 @@ console.log("Token.js sedang dijalankan!");
         .student-absen {
             display: flex; align-items: center; justify-content: center;
             width: 28px; height: 28px; border-radius: 50%;
-            background: linear-gradient(145deg, #3498db, #8e44ad);
+            background: linear-gradient(145deg, #FF7A00, #E05200);
             color: white; font-size: 12px; font-weight: 700; flex-shrink: 0;
         }
         .student-details { flex-grow: 1; }
@@ -1280,7 +1434,7 @@ console.log("Token.js sedang dijalankan!");
             width: 50px; height: 50px;
             border-radius: 50%;
             border: none;
-            background: linear-gradient(145deg, #3498db, #8e44ad);
+            background: linear-gradient(145deg, #FF7A00, #E05200);
             color: white;
             font-size: 18px;
             cursor: pointer;
@@ -1806,7 +1960,10 @@ console.log("Token.js sedang dijalankan!");
               </label>
               <input type="password" id="gemini-api-key-input" class="settings-input" placeholder="Opsional: Masukkan Kunci API Gemini">
             </div>
-            <button id="save-keys-btn" class="token-button save-button"><i class="fas fa-save"></i> Simpan Kunci</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button id="save-keys-btn" class="token-button save-button" style="flex:1;min-width:140px;"><i class="fas fa-save"></i> Simpan Kunci</button>
+              <button id="logout-activation-btn" type="button" class="token-button mm-btn-danger" style="flex:1;min-width:140px;"><i class="fas fa-sign-out-alt"></i> Logout Aktivasi</button>
+            </div>
           </div>
         </div>
         <div class="setting-card animated-card" style="animation-delay: 0.2s;">
@@ -1967,6 +2124,44 @@ console.log("Token.js sedang dijalankan!");
     geminiApiKeyInput.value = "";
     geminiApiKeyInput.placeholder = "Masukkan API key Gemini baru (opsional)";
 
+    const logoutActivationBtn = document.getElementById("logout-activation-btn");
+    if (logoutActivationBtn) {
+      logoutActivationBtn.addEventListener("click", async () => {
+        logoutActivationBtn.disabled = true;
+        logoutActivationBtn.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Keluar...';
+        try {
+          const res = await sendToExtensionBg({ type: "MM_LOGOUT" });
+          if (res && res.ok) {
+            showCustomAlert(
+              "Berhasil logout dari kunci aktivasi. Perangkat ini sudah dilepas.",
+              "success",
+            );
+            setTimeout(() => {
+              const popup = document.getElementById("token-runner-popup");
+              if (popup) popup.remove();
+              if (typeof window.initializeApiKeyManager === "function") {
+                window.initializeApiKeyManager();
+              } else {
+                window.location.reload();
+              }
+            }, 900);
+          } else {
+            showCustomAlert(
+              res?.message || "Gagal logout dari kunci aktivasi.",
+              "error",
+            );
+          }
+        } catch (err) {
+          showCustomAlert("Terjadi kesalahan saat logout.", "error");
+        } finally {
+          logoutActivationBtn.disabled = false;
+          logoutActivationBtn.innerHTML =
+            '<i class="fas fa-sign-out-alt"></i> Logout Aktivasi';
+        }
+      });
+    }
+
     saveKeysBtn.addEventListener("click", async () => {
       saveKeysBtn.disabled = true;
       saveKeysBtn.innerHTML =
@@ -2028,12 +2223,15 @@ console.log("Token.js sedang dijalankan!");
     geminiToggle.addEventListener("change", function () {
       const isEnabled = this.checked;
       localStorage.setItem("gemini_enabled", isEnabled);
+      window.dispatchEvent(
+        new CustomEvent("mm-gemini-toggle", { detail: { enabled: isEnabled } }),
+      );
       const geminiPopup = document.getElementById("geminiChatbot");
       const geminiToggleBtn = document.getElementById("geminiChatbotToggle");
       if (geminiToggleBtn) {
         geminiToggleBtn.style.display = isEnabled ? "flex" : "none";
       }
-      if (geminiPopup) {
+      if (geminiPopup && !isEnabled) {
         geminiPopup.style.display = "none";
       }
     });
@@ -2483,7 +2681,7 @@ console.log("Token.js sedang dijalankan!");
         styleElement.id = "forum-ui-styles";
         styleElement.textContent = `
                 .course-card { background: #1e1e1e; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); margin-bottom: 8px; overflow: hidden; width: 100%; max-width: 500px; margin-left: auto; margin-right: auto; border: 1px solid #333; box-sizing: border-box; }
-                .course-header { padding: 8px; background: #252525; border-left: 4px solid #0070f3; margin-bottom: 0; width: 100%; box-sizing: border-box; }
+                .course-header { padding: 8px; background: #252525; border-left: 4px solid #FF6B00; margin-bottom: 0; width: 100%; box-sizing: border-box; }
                 .course-header-link { display: block; text-decoration: none; cursor: pointer; color: inherit; transition: all 0.2s; }
                 .course-header-link:hover { background: #303030; }
                 .course-header h2 { margin: 0; font-size: 14px; color: #eee; }
@@ -2497,15 +2695,15 @@ console.log("Token.js sedang dijalankan!");
                 .section-content { padding: 8px; display: none; }
                 .section-content.active { display: block; }
                 .section-direct-link { margin-bottom: 10px; text-align: center; }
-                .section-link-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #0070f3; color: white; text-decoration: none; border-radius: 4px; padding: 6px 12px; font-size: 12px; transition: all 0.2s; width: 100%; box-sizing: border-box; }
-                .section-link-button:hover { background: #0060df; transform: translateY(-2px); }
+                .section-link-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #FF6B00; color: white; text-decoration: none; border-radius: 4px; padding: 6px 12px; font-size: 12px; transition: all 0.2s; width: 100%; box-sizing: border-box; }
+                .section-link-button:hover { background: #E05200; transform: translateY(-2px); }
                 .responsive-content img { max-width: 100% !important; height: auto !important; width: 100% !important; margin: 10px 0; border-radius: 4px; }
                 .materials-card { background: #1e1e1e; border-radius: 6px; padding: 12px; margin-bottom: 16px; border: 1px solid #333; width: 100%; box-sizing: border-box; }
                 .materials-card h4 { margin-top: 0; margin-bottom: 12px; color: #eee; font-size: 15px; }
                 .materials-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
                 .material-item { display: flex; align-items: center; padding: 10px; background: #252525; border-radius: 4px; text-decoration: none; color: #eee; transition: all 0.2s; border: 1px solid #333; width: 100%; box-sizing: border-box; }
                 .material-item:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); background: #282828; }
-                .material-icon { margin-right: 10px; color: #0070f3; flex-shrink: 0; }
+                .material-icon { margin-right: 10px; color: #FF6B00; flex-shrink: 0; }
                 .material-details { flex: 1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
                 .item-card { background: #1e1e1e; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-bottom: 8px; width: 100%; box-sizing: border-box; }
                 .item-header { display: flex; align-items: center; margin-bottom: 10px; }
@@ -2513,10 +2711,10 @@ console.log("Token.js sedang dijalankan!");
                 .item-details h4 { margin: 0; font-size: 14px; color: #eee; }
                 .item-content { border-left: 3px solid #333; padding-left: 12px; margin: 12px 0; color: #aaa; font-size: 13px; }
                 .item-file { margin: 12px 0; }
-                .item-file a { color: #0070f3; text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+                .item-file a { color: #FF6B00; text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 13px; }
                 .item-action { display: flex; justify-content: flex-end; margin-top: 8px; }
-                .action-button { background: #0070f3; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; transition: all 0.2s; font-size: 12px; }
-                .action-button:hover { background: #0060df; }
+                .action-button { background: #FF6B00; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; transition: all 0.2s; font-size: 12px; }
+                .action-button:hover { background: #E05200; }
                 .action-button.disabled { background: #333; color: #777; cursor: not-allowed; }
                 .completion-badge { background: #00a550; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; white-space: nowrap; }
                 .duration-badge { background: #ff9800; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px; white-space: nowrap; }
@@ -2569,9 +2767,9 @@ console.log("Token.js sedang dijalankan!");
                 .error-topics { color: #f43f5e; }
                 .topic-badge { background:rgb(0, 51, 0); color:rgb(163, 255, 163); padding: 10px; border-radius: 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; transition: all 0.2s ease; text-decoration: none; display: inline-block; cursor: pointer; margin: 10px 0; border: 1px solid rgb(0, 85, 4); }
                 .topic-badge:hover { background: rgba(80, 129, 0, 0.48); transform: translateY(-1px); color:rgb(157, 255, 0); text-decoration: none; box-shadow: 0 2px 4px rgba(255, 255, 255, 0.2); }
-                .notification-item.clickable:hover { background: rgba(0, 112, 243, 0.1); border-color: rgba(0, 112, 243, 0.3); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 112, 243, 0.2); }
+                .notification-item.clickable:hover { background: rgba(255, 107, 0, 0.14); border-color: rgba(0, 112, 243, 0.3); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 112, 243, 0.2); }
                 .notification-header { display: flex; align-items: center; margin-bottom: 8px; }
-                .notification-icon { background: rgba(0, 112, 243, 0.1); color: #0070f3; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 14px; flex-shrink: 0; }
+                .notification-icon { background: rgba(255, 107, 0, 0.14); color: #FF6B00; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 14px; flex-shrink: 0; }
                 .notification-meta { flex: 1; }
                 .notification-lecturer { font-weight: 600; color: #fff; font-size: 14px; margin-bottom: 2px; }
                 .notification-time { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
@@ -2703,8 +2901,8 @@ console.log("Token.js sedang dijalankan!");
     document.getElementById("avg-members-stat").textContent = avgMembers;
 
     const groupColors = [
-      "#3498db",
-      "#9b59b6",
+      "#FF7A00",
+      "#FFB347",
       "#e74c3c",
       "#2ecc71",
       "#f1c40f",

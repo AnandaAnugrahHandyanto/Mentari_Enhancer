@@ -470,19 +470,18 @@ function addChatbotStyles() {
       max-width: 600px;
       height: 80vh;
       max-height: 650px;
-      background-color: rgba(22, 22, 30, 0.88);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background-color: rgba(20, 18, 26, 0.58);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
       border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.55),
-                  0 0 0 1px rgba(255,255,255,.07),
-                  inset 0 1px 0 rgba(255,255,255,.08);
+      box-shadow: 0 28px 70px rgba(0,0,0,.55),
+                  inset 0 1px 0 rgba(255,255,255,.22);
       display: flex;
       flex-direction: column;
       z-index: 99999;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,.1);
-      color: #eee;
+      border: 1px solid rgba(255,145,40,.28);
+      color: #F5F5F7;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       transition: background .3s, box-shadow .3s;
     }
@@ -517,11 +516,12 @@ function addChatbotStyles() {
     /* Chatbot Header */
     .chatbot-header {
       padding: 12px 16px;
-      background: rgba(255,255,255,.05);
-      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,107,0,0.10) 0%, rgba(18,18,24,0.95) 100%);
+      border-bottom: 1px solid rgba(255,122,0,.20);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .chatbot-header h3 {
@@ -575,7 +575,7 @@ function addChatbotStyles() {
 
     .user-message {
       align-self: flex-end;
-      background: #0070f3;
+      background: linear-gradient(135deg, #FF7A00, #E05200);
       color: white;
       border-radius: 12px 12px 0 12px;
     }
@@ -712,13 +712,13 @@ function addChatbotStyles() {
 
     .chatbot-input-area textarea:focus {
       outline: none;
-      border-color: #0070f3;
+      border-color: #FF6B00;
     }
 
     .chatbot-input-area button {
       width: 36px;
       height: 36px;
-      background: #0070f3;
+      background: #FF6B00;
       color: white;
       border: none;
       border-radius: 8px;
@@ -730,7 +730,7 @@ function addChatbotStyles() {
     }
 
     .chatbot-input-area button:hover {
-      background: #0060df;
+      background: #E05200;
     }
 
     .chatbot-input-area button:disabled {
@@ -741,7 +741,7 @@ function addChatbotStyles() {
     /* Chat notification */
     .chat-notification {
       align-self: center;
-      background: rgba(0, 112, 243, 0.8);
+      background: rgba(255, 107, 0, 0.85);
       color: white;
       padding: 6px 10px;
       border-radius: 16px;
@@ -1489,14 +1489,28 @@ function createChatbotInterface(providedApiKey = null) {
   console.log("API key available, continuing with chatbot setup...");
   // Create chatbot elements with enhanced structure
   const chatbotHtml = `
-    <div id="geminiChatbotToggle" class="chatbot-toggle" style="display: none;">
-      <div class="drag-handle"></div>
-      <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/Smileys/Robot.webp" alt="Robot" width="50" height="50" />
-      <div class="tooltip" id="geminiTooltip">Hai, aku Gemini Assistant!</div>
-    </div>
+    <button id="geminiChatbotToggle" type="button" class="mm-dock-orb" title="Buka Gemini Assistant" style="right:20px;">
+      <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="mmAiGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFE0A3"/>
+            <stop offset="0.5" stop-color="#FF7A00"/>
+            <stop offset="1" stop-color="#E04800"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="24" stroke="url(#mmAiGrad)" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <path d="M32 10L37.5 26.5L54 32L37.5 37.5L32 54L26.5 37.5L10 32L26.5 26.5L32 10Z" fill="url(#mmAiGrad)"/>
+      </svg>
+    </button>
 
-    <div id="geminiChatbot" class="chatbot-container" style="display: none;">
+    <div id="geminiChatbot" class="chatbot-container mm-liquid-glass" style="display: none;">
+      ${window.MMTheme ? window.MMTheme.getBackgroundHologramHTML() : ""}
       <div class="chatbot-header">
+        <div class="mm-traffic-lights" aria-hidden="true">
+          <span class="mm-tl mm-tl-close"></span>
+          <span class="mm-tl mm-tl-min"></span>
+          <span class="mm-tl mm-tl-max"></span>
+        </div>
         <h3>Gemini Assistant</h3>
         <div class="chatbot-actions">
           <button id="refreshChatButton" title="Refresh Chat">
@@ -1683,7 +1697,6 @@ function initializeTooltips(tooltips) {
   const toggle = document.getElementById("geminiChatbotToggle");
 
   if (!tooltip || !toggle) {
-    console.error("Tooltip or toggle elements not found!");
     return;
   }
 
@@ -1824,18 +1837,27 @@ if (localStorage.getItem("gemini_enabled") === null) {
 })();
 
 // Also call initChatbot when the toggle state changes
+function handleGeminiToggleState(isEnabled) {
+  if (isEnabled) {
+    initChatbot();
+    const toggle = document.getElementById("geminiChatbotToggle");
+    if (toggle) toggle.style.display = "flex";
+  } else {
+    const toggle = document.getElementById("geminiChatbotToggle");
+    const chatInterface = document.getElementById("geminiChatbot");
+    if (toggle) toggle.style.display = "none";
+    if (chatInterface) chatInterface.style.display = "none";
+  }
+}
+
 window.addEventListener("storage", function (e) {
   if (e.key === "gemini_enabled") {
-    if (e.newValue === "true") {
-      initChatbot();
-    } else {
-      // Hide both toggle and chat interface if disabled
-      const toggle = document.getElementById("geminiChatbotToggle");
-      const chatInterface = document.getElementById("geminiChatbot");
-      if (toggle) toggle.style.display = "none";
-      if (chatInterface) chatInterface.style.display = "none";
-    }
+    handleGeminiToggleState(e.newValue === "true");
   }
+});
+
+window.addEventListener("mm-gemini-toggle", function (e) {
+  handleGeminiToggleState(Boolean(e.detail && e.detail.enabled));
 });
 
 const confirmModalHTML = `

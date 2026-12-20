@@ -44,17 +44,23 @@
 
     function createPopup() {
       const popup = document.createElement("div");
+      popup.className = "mm-liquid-glass";
       popup.style =
-        "position:fixed;z-index:10000;min-width:300px;max-width:450px;width:auto;top:20px;right:20px;background:#1e1e1e;color:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.5);font-family:system-ui;font-size:13px;border:1px solid #333;overflow:hidden;";
+        "position:fixed;z-index:10000;min-width:300px;max-width:450px;width:auto;top:20px;right:20px;background:var(--mm-window-bg, rgba(246,246,248,0.94));color:var(--mm-text, #1D1D1F);border-radius:12px;box-shadow:var(--mm-shadow-window, 0 18px 48px rgba(0,0,0,0.20));font-family:var(--mm-font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif);font-size:13px;border:1px solid var(--mm-border, rgba(0,0,0,0.11));overflow:hidden;";
 
       const header = document.createElement("div");
       header.style =
-        "padding:10px 14px;background:#2a2a2a;color:#fff;cursor:move;user-select:none;display:flex;justify-content:space-between;align-items:center;font-weight:500;border-bottom:1px solid #333;";
+        "padding:10px 14px;background:var(--mm-titlebar-bg, #ECECEE);color:var(--mm-text, #1D1D1F);cursor:move;user-select:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;border-bottom:1px solid var(--mm-border, rgba(0,0,0,0.11));gap:10px;";
       header.innerHTML = `
-        <div>Quiz Helper</div>
-        <div style="display:flex;gap:8px;">
-          <button id="toggle-popup" style="background:none;border:none;color:#999;cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:color 0.2s;">−</button>
-          <button id="close-popup" style="background:none;border:none;color:#999;cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:color 0.2s;">×</button>
+        <div style="display:flex;align-items:center;gap:7px;" aria-hidden="true">
+          <span style="width:11px;height:11px;border-radius:50%;background:#FF5F57;border:0.5px solid rgba(0,0,0,0.16);display:inline-block;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#FEBC2E;border:0.5px solid rgba(0,0,0,0.16);display:inline-block;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#28C840;border:0.5px solid rgba(0,0,0,0.16);display:inline-block;"></span>
+        </div>
+        <div style="color:var(--mm-text, #1D1D1F);font-size:13px;letter-spacing:-0.01em;">Quiz Helper</div>
+        <div style="display:flex;gap:4px;">
+          <button id="toggle-popup" type="button" aria-label="Perkecil panel" style="background:none;border:none;border-radius:6px;color:var(--mm-text-muted, #515154);cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px;">−</button>
+          <button id="close-popup" type="button" aria-label="Tutup panel" style="background:none;border:none;border-radius:6px;color:var(--mm-text-muted, #515154);cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px;">×</button>
         </div>
       `;
 
@@ -65,9 +71,9 @@
       // Add hover effects for buttons
       const style = document.createElement("style");
       style.textContent = `
-        #toggle-popup:hover, #close-popup:hover { color: #fff !important; }
-        .q-tooltip { background: #2a2a2a !important; border-color: #333 !important; }
-        .explanation-tooltip { background: #2a2a2a !important; border-color: #333 !important; }
+        #toggle-popup:hover, #close-popup:hover { background: var(--mm-hover-bg, rgba(0,0,0,0.05)) !important; color: var(--mm-text, #1D1D1F) !important; }
+        .q-tooltip { background: var(--mm-surface, #FFFFFF) !important; color: var(--mm-text, #1D1D1F) !important; border-color: var(--mm-border, rgba(0,0,0,0.11)) !important; }
+        .explanation-tooltip { background: var(--mm-surface, #FFFFFF) !important; color: var(--mm-text, #1D1D1F) !important; border-color: var(--mm-border, rgba(0,0,0,0.11)) !important; }
       `;
       document.head.appendChild(style);
 

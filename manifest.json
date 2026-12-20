@@ -22,6 +22,7 @@
       "matches": ["https://mentari.unpam.ac.id/*"],
       "exclude_matches": ["https://mentari.unpam.ac.id/login"],
       "js": [
+        "src/utils/hologramTheme.js",
         "src/auth/apiKeyManager.js",
         "src/content/content.js",
         "src/features/gemini.js"
