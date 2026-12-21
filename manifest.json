@@ -51,7 +51,7 @@
     },
     {
       "matches": [
-        "https://mentari.unpam.ac.id/u-courses/*/quiz*"
+        "https://mentari.unpam.ac.id/*quiz*"
       ],
       "js": [
         "src/content/quiz.js"
