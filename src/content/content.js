@@ -89,5 +89,7 @@ if (window.location.href === 'https://mentari.unpam.ac.id/login') {
     }
     // Tambahkan event listener untuk menjalankan token.js
     button.addEventListener('click', clickButton)
+    // Otomatis muat token.js agar popup petir langsung muncul
+    clickButton()
   })()
 }
