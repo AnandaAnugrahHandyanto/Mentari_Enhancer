@@ -220,3 +220,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   return true;
 });
+
+// Re-inject quiz.js on SPA URL changes (mirrors Android ScriptInjector)
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url && changeInfo.url.includes("mentari.unpam.ac.id") && changeInfo.url.includes("quiz")) {
+    chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["src/content/quiz.js"]
+    }).catch(() => {});
+  }
+});
