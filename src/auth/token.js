@@ -40,6 +40,7 @@ console.log("Token.js sedang dijalankan!");
     if (!popup) return;
     popup.classList.remove("mentari-light", "mentari-dark");
     popup.classList.add("mentari-" + theme);
+    document.documentElement.setAttribute("data-mm-theme", theme);
   }
 
   function setMentariTheme(newTheme) {
@@ -226,7 +227,7 @@ console.log("Token.js sedang dijalankan!");
       <div id="mm-force-update-card">
         <div class="fu-icon"><span role="img" aria-label="Warning">⚠️</span></div>
         <h2>Versi Ekstensi Usang</h2>
-        <p>Anda menggunakan versi <strong>MENTARI MOD</strong> yang sudah tidak didukung. Silakan perbarui ke versi terbaru untuk melanjutkan menggunakan semua fitur.</p>
+        <p>Anda menggunakan versi <strong>MENTARI ENHANCER</strong> yang sudah tidak didukung. Silakan perbarui ke versi terbaru untuk melanjutkan menggunakan semua fitur.</p>
         <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/releases/latest" target="_blank" class="fu-btn">
           <i class="fas fa-download"></i> Update Sekarang
         </a>
@@ -449,7 +450,7 @@ console.log("Token.js sedang dijalankan!");
     popup.id = "token-runner-popup";
     popup.className = "collapsed";
     popup.innerHTML = `
-    <div class="popup-toggle" id="popup-toggle" title="Buka Mentari Mod">
+    <div class="popup-toggle" id="popup-toggle" title="Buka Mentari Enhancer">
       <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="mmBoltGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
@@ -489,7 +490,7 @@ console.log("Token.js sedang dijalankan!");
           <span class="mm-tl-dot mm-tl-y"></span>
           <span class="mm-tl-dot mm-tl-g"></span>
         </div>
-        <span class="popup-title">MENTARI <strong>MOD</strong></span>
+        <span class="popup-title">MENTARI <strong>ENHANCER</strong></span>
         <div class="token-popup-actions" style="display:flex;align-items:center;gap:6px;">
           <button type="button" class="mm-theme-toggle" aria-label="Ubah tema terang atau gelap" title="Ubah tema"></button>
           <button id="token-reset-btn" title="Reset Cache & Track Ulang"><i class="fa-solid fa-rotate-right fa-fw"></i></button>
@@ -512,26 +513,32 @@ console.log("Token.js sedang dijalankan!");
           <div id="forum-list"></div>
         </div>
         <div class="token-tab-content" id="notifications-tab">
-          <div class="token-info-section">
-            <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:600;">Notifikasi Forum</h3>
-            <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#515154);">Pantau balasan terbaru dari dosen dan teman sekelas di forum diskusi.</p>
+          <div class="token-info-section mm-macos-section-header">
+            <div class="mm-macos-header-badge"><i class="fas fa-bell"></i></div>
+            <div>
+              <h3 style="margin:0 0 2px 0;font-size:15px;font-weight:600;">Notifikasi Forum</h3>
+              <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#9E9EA4);">Pantau balasan terbaru dari dosen dan teman sekelas di forum diskusi.</p>
+            </div>
           </div>
           <div id="notifications-list"></div>
         </div>
         <div class="token-tab-content" id="student-data-tab"></div>
         <div class="token-tab-content" id="notes-data-tab">
-          <div class="token-info-section centered-box">
-            <i class="fas fa-feather-alt big-icon"></i>
+          <div class="token-info-section centered-box mm-macos-empty-state">
+            <div class="mm-macos-empty-icon"><i class="fas fa-feather-alt"></i></div>
             <h3 style="margin:0;font-size:16px;font-weight:600;">Catatan Kuliah</h3>
-            <p style="margin:0;max-width:340px;">Simpan ringkasan materi, tenggat tugas, atau poin penting untuk mata kuliah yang sedang dibuka.</p>
+            <p style="margin:0;max-width:340px;font-size:13px;color:var(--mm-text-muted,#9E9EA4);">Simpan ringkasan materi, tenggat tugas, atau poin penting untuk mata kuliah yang sedang dibuka.</p>
             <button id="add-notes-section-btn" class="token-button"><i class="fas fa-plus"></i> Buat Catatan Baru</button>
           </div>
         </div>
         <div class="token-tab-content" id="feedback-data-tab">
           <div class="feedback-container">
-            <div class="token-info-section" style="margin-bottom:4px;">
-              <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:600;">Pusat Masukan &amp; Bantuan</h3>
-              <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#515154);">Laporkan kendala teknis atau ajukan ide fitur baru untuk pengembangan MENTARI MOD.</p>
+            <div class="token-info-section mm-macos-section-header" style="margin-bottom:4px;">
+              <div class="mm-macos-header-badge"><i class="fas fa-paper-plane"></i></div>
+              <div>
+                <h3 style="margin:0 0 2px 0;font-size:15px;font-weight:600;">Pusat Masukan &amp; Bantuan</h3>
+                <p style="margin:0;font-size:12.5px;color:var(--mm-text-muted,#9E9EA4);">Laporkan kendala teknis atau ajukan ide fitur baru untuk pengembangan MENTARI ENHANCER.</p>
+              </div>
             </div>
             <div class="feedback-actions">
                 <a href="https://github.com/AnandaAnugrahHandyanto/Mentari_Enhancer/issues/new?template=bug_report.md&title=[BUG]%20Judul%20Bug" target="_blank" class="feedback-button bug">
@@ -1743,6 +1750,295 @@ console.log("Token.js sedang dijalankan!");
             transition-property: opacity, transform !important;
             transition-duration: .5s !important;
         }
+
+        /* macOS Redesign (Forum -> Setting) */
+        #token-runner-popup.mentari-light {
+            --mm-window-bg: #F7F7F8;
+            --mm-surface: #FFFFFF;
+            --mm-surface-secondary: #EFEFF1;
+            --mm-titlebar-bg: #FFFFFF;
+            --mm-border: rgba(0, 0, 0, 0.12);
+            --mm-border-strong: rgba(0, 0, 0, 0.24);
+            --mm-text: #111111;
+            --mm-text-muted: #555558;
+            --mm-input-bg: #FFFFFF;
+            --mm-hover-bg: rgba(0, 0, 0, 0.04);
+            --mm-active-bg: rgba(0, 0, 0, 0.08);
+            background: rgba(247, 247, 248, 0.92);
+            color: #111111;
+        }
+        #token-runner-popup.mentari-light .tab-content-wrapper,
+        #token-runner-popup.mentari-light .token-tab-content {
+            background: #F7F7F8 !important;
+            color: #111111 !important;
+        }
+        #token-runner-popup.mentari-light .token-tabs {
+            background: #EFEFF1 !important;
+            border-right-color: rgba(0, 0, 0, 0.12) !important;
+        }
+        #token-runner-popup.mentari-light .mm-token-macos-header,
+        #token-runner-popup.mentari-light .popup-header {
+            background: #FFFFFF !important;
+            color: #111111 !important;
+            border-bottom-color: rgba(0, 0, 0, 0.12) !important;
+        }
+        #token-runner-popup.mentari-light .setting-card,
+        #token-runner-popup.mentari-light .toggle-item,
+        #token-runner-popup.mentari-light .user-card,
+        #token-runner-popup.mentari-light .course-card,
+        #token-runner-popup.mentari-light .stat-card,
+        #token-runner-popup.mentari-light .control-card,
+        #token-runner-popup.mentari-light .student-list-card,
+        #token-runner-popup.mentari-light .notification-item,
+        #token-runner-popup.mentari-light .feedback-button,
+        #token-runner-popup.mentari-light .token-info-section {
+            background: #FFFFFF !important;
+            color: #111111 !important;
+            border-color: rgba(0, 0, 0, 0.12) !important;
+        }
+        #token-runner-popup.mentari-light [data-theme-btn] {
+            background: #EFEFF1 !important;
+            color: #111111 !important;
+            border: 1px solid rgba(0, 0, 0, 0.12) !important;
+        }
+        #token-runner-popup.mentari-light [data-theme-btn].theme-btn-active {
+            background: #FF4F00 !important;
+            color: #FFFFFF !important;
+            border-color: #FF4F00 !important;
+        }
+        #token-runner-popup.mentari-light .user-role-badge {
+            background: #EFEFF1 !important;
+            color: #555558 !important;
+        }
+        #token-runner-popup.mentari-light .user-name,
+        #token-runner-popup.mentari-light .toggle-info h4,
+        #token-runner-popup.mentari-light .card-header-title h3,
+        #token-runner-popup.mentari-light .input-field label {
+            color: #111111 !important;
+        }
+        #token-runner-popup.mentari-light .toggle-info p,
+        #token-runner-popup.mentari-light .user-nim {
+            color: #555558 !important;
+        }
+        #token-runner-popup.mentari-light input,
+        #token-runner-popup.mentari-light textarea,
+        #token-runner-popup.mentari-light select {
+            background: #FFFFFF !important;
+            color: #111111 !important;
+            border-color: rgba(0, 0, 0, 0.18) !important;
+        }
+        @keyframes mmTabFadeIn {
+            0% { opacity: 0; transform: translateY(6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        #token-runner-popup:not(.collapsed) .popup-toggle {
+            display: none;
+        }
+        /* Total Redesign: Top Segmented Pill Navigation + Full-Width Content */
+        #token-runner-popup .mm-macos-split {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        #token-runner-popup .token-tabs {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: row !important;
+            overflow-x: auto !important;
+            gap: 6px !important;
+            padding: 10px 14px !important;
+            border-right: none !important;
+            border-bottom: 1px solid var(--mm-border, rgba(255,255,255,0.10)) !important;
+            background: var(--mm-surface-secondary, #18181B) !important;
+            scrollbar-width: none !important;
+        }
+        #token-runner-popup .token-tabs::-webkit-scrollbar {
+            display: none !important;
+        }
+        #token-runner-popup .token-tab {
+            width: auto !important;
+            flex: 0 0 auto !important;
+            padding: 7px 14px !important;
+            border-radius: 999px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            background: transparent !important;
+            color: var(--mm-text-muted, #9E9EA4) !important;
+            border: 1px solid transparent !important;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        #token-runner-popup .token-tab.active {
+            background: #FF4F00 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 12px rgba(255, 79, 0, 0.30) !important;
+        }
+        #token-runner-popup .token-tab.active i {
+            color: #FFFFFF !important;
+        }
+        #token-runner-popup .tab-content-wrapper {
+            padding: 0 !important;
+        }
+        #token-runner-popup .token-tab-content {
+            padding: 16px !important;
+        }
+        #token-runner-popup .course-card,
+        #token-runner-popup .forum-item,
+        #token-runner-popup .topic-item,
+        #token-runner-popup .stat-card,
+        #token-runner-popup .control-card,
+        #token-runner-popup .student-list-card,
+        #token-runner-popup .student-card,
+        #token-runner-popup .notification-item,
+        #token-runner-popup .note-card,
+        #token-runner-popup .feedback-button,
+        #token-runner-popup .setting-card,
+        #token-runner-popup .user-info-card,
+        #token-runner-popup .toggle-item,
+        #token-runner-popup .token-info-section {
+            background: var(--mm-surface, #1C1C1F);
+            border: 1px solid var(--mm-border, rgba(255,255,255,0.12));
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #token-runner-popup .course-card:hover,
+        #token-runner-popup .stat-card:hover,
+        #token-runner-popup .feedback-button:hover,
+        #token-runner-popup .notification-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--mm-border-strong, rgba(255,255,255,0.24));
+        }
+        #token-runner-popup .token-button {
+            background: #FF4F00;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #token-runner-popup .token-button:active {
+            transform: scale(0.96);
+        }
+        #token-runner-popup input[type="text"],
+        #token-runner-popup input[type="number"],
+        #token-runner-popup input[type="password"],
+        #token-runner-popup textarea,
+        #token-runner-popup select {
+            background: var(--mm-input-bg, #141416);
+            color: var(--mm-text, #F5F5F6);
+            border: 1px solid var(--mm-border, rgba(255,255,255,0.12));
+            border-radius: 8px;
+        }
+        #token-runner-popup input:focus,
+        #token-runner-popup textarea:focus,
+        #token-runner-popup select:focus {
+            outline: none;
+            border-color: #FF4F00;
+            box-shadow: 0 0 0 3px rgba(255, 79, 0, 0.18);
+        }
+
+        /* macOS Section Headers & Empty States */
+        #token-runner-popup .mm-macos-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+        }
+        #token-runner-popup .mm-macos-header-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 79, 0, 0.14);
+            color: #FF4F00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        #token-runner-popup .mm-macos-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            padding: 28px 20px;
+        }
+        #token-runner-popup .mm-macos-empty-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255, 79, 0, 0.14);
+            color: #FF4F00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* macOS System Settings & SaaS Profile Banner (#user-info-tab) */
+        #token-runner-popup #user-info-tab .settings-grid {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 14px !important;
+        }
+        #token-runner-popup #user-info-tab .user-card {
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 18px !important;
+            margin-bottom: 0 !important;
+            border-radius: 16px !important;
+            border: 1px solid var(--mm-border, rgba(255,255,255,0.12)) !important;
+            background: var(--mm-surface, #1C1C1F) !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14) !important;
+        }
+        #token-runner-popup #user-info-tab .setting-card {
+            padding: 16px !important;
+            margin-bottom: 0 !important;
+            border-radius: 16px !important;
+            border: 1px solid var(--mm-border, rgba(255,255,255,0.12)) !important;
+            background: var(--mm-surface, #1C1C1F) !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+        }
+        #token-runner-popup #user-info-tab .card-header-title {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            margin-bottom: 14px !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid var(--mm-border, rgba(255,255,255,0.08)) !important;
+        }
+        #token-runner-popup #user-info-tab .card-header-title .card-icon {
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 8px !important;
+            background: rgba(255, 79, 0, 0.14) !important;
+            color: #FF4F00 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 13px !important;
+        }
+        #token-runner-popup #user-info-tab .toggle-item {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            padding: 12px 14px !important;
+            margin-bottom: 8px !important;
+            border-radius: 12px !important;
+            background: var(--mm-surface-secondary, #222226) !important;
+            border: 1px solid var(--mm-border, rgba(255,255,255,0.08)) !important;
+            transition: transform 0.15s ease, border-color 0.15s ease !important;
+        }
+        #token-runner-popup #user-info-tab .toggle-item:last-child {
+            margin-bottom: 0 !important;
+        }
+        #token-runner-popup #forum-list,
+        #token-runner-popup #notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
     `;
 
     document.head.appendChild(style);
@@ -2036,7 +2332,7 @@ console.log("Token.js sedang dijalankan!");
 
     userInfoTab.innerHTML = `
       <div class="settings-grid" style="display:flex;flex-direction:column;gap:14px;">
-        <div class="setting-card user-card" style="padding:18px;background:linear-gradient(135deg,rgba(249,115,22,0.18),rgba(234,88,12,0.08)) !important;border:1px solid rgba(249,115,22,0.35) !important;">
+        <div class="setting-card user-card" style="padding:18px;">
           <div style="display:flex;align-items:center;gap:14px;">
             <div class="user-card-header" style="margin:0;flex-shrink:0;">
               ${userImage}
@@ -2051,7 +2347,7 @@ console.log("Token.js sedang dijalankan!");
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.16);font-size:12px;">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#34d399;font-weight:600;"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block;"></span> Lisensi Aktif</span>
-            <span style="opacity:0.75;font-family:monospace;font-weight:600;">Mentari Mod v7.2</span>
+            <span style="opacity:0.75;font-family:monospace;font-weight:600;">Mentari Enhancer v${typeof window.mentariModVersion !== "undefined" ? window.mentariModVersion : (document.getElementById("mentari-mod-token-script")?.dataset?.version || "7.3")}</span>
           </div>
         </div>
         <div class="setting-card" style="padding:14px 16px;">
@@ -2486,7 +2782,7 @@ console.log("Token.js sedang dijalankan!");
       } else if (attempts >= MAX_ATTEMPTS) {
         clearInterval(checkInterval);
         console.warn(
-          `[MENTARI MOD] Gagal menemukan balasan ID #${targetReplyId} setelah ${MAX_ATTEMPTS} kali coba.`,
+          `[MENTARI ENHANCER] Gagal menemukan balasan ID #${targetReplyId} setelah ${MAX_ATTEMPTS} kali coba.`,
         );
       }
     }, 500);
@@ -2553,7 +2849,7 @@ console.log("Token.js sedang dijalankan!");
           <span class="update-detail-icon">🚀</span>
           <div>
             <div class="update-detail-title">Pembaruan Tersedia!</div>
-            <div class="update-detail-sub">MENTARI MOD v${latestVersion} sudah dirilis</div>
+            <div class="update-detail-sub">MENTARI ENHANCER v${latestVersion} sudah dirilis</div>
           </div>
         </div>
         <p class="update-detail-desc">Dapatkan fitur terbaru, perbaikan bug, dan peningkatan kinerja dengan memperbarui ekstensi sekarang.</p>

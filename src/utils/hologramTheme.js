@@ -111,52 +111,52 @@
       style.textContent = `
         :root,
         [data-mm-theme="light"] {
-          --mm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-          --mm-window-bg: rgba(246, 246, 248, 0.94);
+          --mm-font: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+          --mm-window-bg: #F7F7F8;
           --mm-surface: #FFFFFF;
-          --mm-surface-secondary: #EFEFF2;
-          --mm-titlebar-bg: #ECECEE;
-          --mm-border: rgba(0, 0, 0, 0.11);
-          --mm-border-strong: rgba(0, 0, 0, 0.18);
-          --mm-shadow-window: 0 18px 48px rgba(0, 0, 0, 0.20), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
-          --mm-shadow-dock: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
-          --mm-accent: #007AFF;
-          --mm-accent-hover: #0062CC;
-          --mm-accent-soft: rgba(0, 122, 255, 0.12);
+          --mm-surface-secondary: #EFEFF1;
+          --mm-titlebar-bg: #FFFFFF;
+          --mm-border: rgba(0, 0, 0, 0.12);
+          --mm-border-strong: rgba(0, 0, 0, 0.24);
+          --mm-shadow-window: 0 12px 36px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.10);
+          --mm-shadow-dock: 0 6px 18px rgba(0, 0, 0, 0.16);
+          --mm-accent: #FF4F00;
+          --mm-accent-hover: #E04600;
+          --mm-accent-soft: rgba(255, 79, 0, 0.10);
           --mm-accent-text: #FFFFFF;
-          --mm-text: #1D1D1F;
-          --mm-text-muted: #515154;
+          --mm-text: #111111;
+          --mm-text-muted: #555558;
           --mm-input-bg: #FFFFFF;
-          --mm-hover-bg: rgba(0, 0, 0, 0.05);
-          --mm-active-bg: rgba(0, 0, 0, 0.09);
-          --mm-success: #248A3D;
-          --mm-danger: #D70015;
-          --mm-warning: #B25000;
+          --mm-hover-bg: rgba(0, 0, 0, 0.04);
+          --mm-active-bg: rgba(0, 0, 0, 0.08);
+          --mm-success: #1B7F37;
+          --mm-danger: #D92D20;
+          --mm-warning: #B54708;
           --mm-scrollbar: rgba(0, 0, 0, 0.22);
         }
 
         [data-mm-theme="dark"] {
-          --mm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-          --mm-window-bg: rgba(30, 30, 32, 0.94);
-          --mm-surface: #2A2A2D;
-          --mm-surface-secondary: #232326;
-          --mm-titlebar-bg: #262629;
-          --mm-border: rgba(255, 255, 255, 0.11);
-          --mm-border-strong: rgba(255, 255, 255, 0.18);
-          --mm-shadow-window: 0 22px 56px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
-          --mm-shadow-dock: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
-          --mm-accent: #0A84FF;
-          --mm-accent-hover: #409CFF;
-          --mm-accent-soft: rgba(10, 132, 255, 0.18);
+          --mm-font: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+          --mm-window-bg: #141416;
+          --mm-surface: #1C1C1F;
+          --mm-surface-secondary: #222226;
+          --mm-titlebar-bg: #1C1C1F;
+          --mm-border: rgba(255, 255, 255, 0.12);
+          --mm-border-strong: rgba(255, 255, 255, 0.24);
+          --mm-shadow-window: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+          --mm-shadow-dock: 0 8px 24px rgba(0, 0, 0, 0.45);
+          --mm-accent: #FF4F00;
+          --mm-accent-hover: #FF6A26;
+          --mm-accent-soft: rgba(255, 79, 0, 0.16);
           --mm-accent-text: #FFFFFF;
-          --mm-text: #F5F5F7;
-          --mm-text-muted: #A1A1A6;
-          --mm-input-bg: #1C1C1E;
-          --mm-hover-bg: rgba(255, 255, 255, 0.07);
-          --mm-active-bg: rgba(255, 255, 255, 0.12);
-          --mm-success: #30D158;
-          --mm-danger: #FF453A;
-          --mm-warning: #FF9F0A;
+          --mm-text: #F5F5F6;
+          --mm-text-muted: #9E9EA4;
+          --mm-input-bg: #141416;
+          --mm-hover-bg: rgba(255, 255, 255, 0.06);
+          --mm-active-bg: rgba(255, 255, 255, 0.10);
+          --mm-success: #32D583;
+          --mm-danger: #F04438;
+          --mm-warning: #F79009;
           --mm-scrollbar: rgba(255, 255, 255, 0.24);
         }
 
@@ -202,9 +202,10 @@
           border-radius: 50%;
           display: inline-block;
           cursor: pointer;
-          transition: filter 0.15s ease;
+          transition: filter 0.15s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .mm-tl:hover { filter: brightness(0.92); }
+        .mm-tl:hover { filter: brightness(0.92); transform: scale(1.08); }
+        .mm-tl:active { transform: scale(0.86); }
         .mm-tl-close { background: #FF5F57; border: 0.5px solid rgba(0, 0, 0, 0.16); }
         .mm-tl-min   { background: #FEBC2E; border: 0.5px solid rgba(0, 0, 0, 0.16); }
         .mm-tl-max   { background: #28C840; border: 0.5px solid rgba(0, 0, 0, 0.16); }
@@ -283,6 +284,38 @@
         #token-runner-popup *::-webkit-scrollbar-track,
         #geminiChatbot *::-webkit-scrollbar-track {
           background: transparent;
+        }
+
+        /* macOS Window & Tab Animations */
+        @keyframes mmWindowIn {
+          0% {
+            opacity: 0;
+            transform: scale(0.95) translateY(8px);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+          }
+        }
+
+        @keyframes mmTabFadeIn {
+          0% {
+            opacity: 0;
+            transform: translateY(4px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        #token-runner-popup:not([style*="display: none"]):not(.collapsed):not(.minimized),
+        #geminiChatbot:not([style*="display: none"]):not(.collapsed):not(.minimized) {
+          animation: mmWindowIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        #token-runner-popup .tab-content.active {
+          animation: mmTabFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         /* Token Runner Popup (macOS Split-View Desktop Panel: Sidebar + Content) */
@@ -371,6 +404,127 @@
           color: var(--mm-text) !important;
           padding: 18px 20px !important;
         }
+        #token-runner-popup .token-tab-content.active {
+          animation: mmTabFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* macOS Shared Cards, Inputs & Buttons across Forum -> Setting tabs */
+        #token-runner-popup .token-info-section,
+        #token-runner-popup .control-card,
+        #token-runner-popup .student-list-card,
+        #token-runner-popup .stat-card,
+        #token-runner-popup .feedback-button,
+        #token-runner-popup .forum-course-card,
+        #token-runner-popup .forum-topic-card,
+        #token-runner-popup .notification-item,
+        #token-runner-popup .note-card,
+        #token-runner-popup .setting-card {
+          background: var(--mm-surface) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 12px !important;
+          padding: 14px 16px !important;
+          margin-bottom: 12px !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+          transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease !important;
+        }
+        #token-runner-popup .stat-card:hover,
+        #token-runner-popup .feedback-button:hover,
+        #token-runner-popup .forum-course-card:hover,
+        #token-runner-popup .notification-item:hover {
+          transform: translateY(-2px) !important;
+          border-color: var(--mm-border-strong) !important;
+        }
+
+        /* Student Stats Grid */
+        #token-runner-popup .stats-header {
+          display: grid !important;
+          grid-template-columns: repeat(3, 1fr) !important;
+          gap: 10px !important;
+          margin-bottom: 14px !important;
+        }
+        #token-runner-popup .stat-card {
+          text-align: center !important;
+          margin-bottom: 0 !important;
+          padding: 12px 10px !important;
+        }
+        #token-runner-popup .stat-icon {
+          color: var(--mm-accent) !important;
+          font-size: 16px !important;
+          margin-bottom: 6px !important;
+        }
+        #token-runner-popup .stat-value {
+          font-size: 20px !important;
+          font-weight: 700 !important;
+          color: var(--mm-text) !important;
+          line-height: 1.2 !important;
+        }
+        #token-runner-popup .stat-label {
+          font-size: 11px !important;
+          color: var(--mm-text-muted) !important;
+          margin-top: 2px !important;
+        }
+
+        /* macOS Inputs & Buttons inside Popup */
+        #token-runner-popup input[type="text"],
+        #token-runner-popup input[type="number"],
+        #token-runner-popup input[type="password"],
+        #token-runner-popup textarea,
+        #token-runner-popup select,
+        #token-runner-popup .group-input {
+          background: var(--mm-input-bg) !important;
+          color: var(--mm-text) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 8px !important;
+          padding: 8px 12px !important;
+          font-size: 13px !important;
+          font-family: var(--mm-font) !important;
+          transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+        }
+        #token-runner-popup input:focus,
+        #token-runner-popup textarea:focus,
+        #token-runner-popup select:focus {
+          outline: none !important;
+          border-color: var(--mm-accent) !important;
+          box-shadow: 0 0 0 3px var(--mm-accent-soft) !important;
+        }
+
+        #token-runner-popup .token-button {
+          background: var(--mm-accent) !important;
+          color: var(--mm-accent-text) !important;
+          border: none !important;
+          border-radius: 8px !important;
+          padding: 8px 14px !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          cursor: pointer !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 6px !important;
+          transition: background 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        #token-runner-popup .token-button:hover {
+          background: var(--mm-accent-hover) !important;
+        }
+        #token-runner-popup .token-button:active {
+          transform: scale(0.96) !important;
+        }
+
+        #token-runner-popup .card-header-title {
+          display: flex !important;
+          align-items: center !important;
+          gap: 8px !important;
+          margin-bottom: 10px !important;
+        }
+        #token-runner-popup .card-header-title h3 {
+          margin: 0 !important;
+          font-size: 14px !important;
+          font-weight: 600 !important;
+          color: var(--mm-text) !important;
+        }
+        #token-runner-popup .card-icon {
+          color: var(--mm-accent) !important;
+        }
         @media (max-width: 640px) {
           #token-runner-popup .mm-macos-split {
             flex-direction: column !important;
@@ -425,6 +579,85 @@
           display: flex !important;
           flex-direction: column !important;
           gap: 10px !important;
+          max-width: 100% !important;
+          width: 100% !important;
+          margin: 0 !important;
+        }
+        #token-runner-popup #forum-list .course-card {
+          max-width: 100% !important;
+          width: 100% !important;
+          margin: 0 !important;
+          background: var(--mm-surface) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 10px !important;
+          overflow: hidden !important;
+        }
+        #token-runner-popup #forum-list .course-header {
+          padding: 12px 14px !important;
+          background: var(--mm-surface-secondary) !important;
+          border-bottom: 1px solid var(--mm-border) !important;
+          color: var(--mm-text) !important;
+          font-weight: 600 !important;
+        }
+        #token-runner-popup #forum-list .course-topics,
+        #token-runner-popup #forum-list .forum-topics {
+          padding: 8px 12px !important;
+          background: transparent !important;
+        }
+        #token-runner-popup .version-info-banner {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 12px !important;
+          padding: 10px 14px !important;
+          margin-bottom: 14px !important;
+          background: var(--mm-surface) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 10px !important;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+        }
+        #token-runner-popup .version-info-banner .version-details {
+          display: flex !important;
+          align-items: center !important;
+          gap: 10px !important;
+        }
+        #token-runner-popup .version-info-banner .version-icon {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 28px !important;
+          height: 28px !important;
+          border-radius: 7px !important;
+          background: var(--mm-accent) !important;
+          color: #FFFFFF !important;
+          font-size: 13px !important;
+        }
+        #token-runner-popup .version-info-banner .version-text {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 1px !important;
+        }
+        #token-runner-popup .version-info-banner .version-text .label {
+          font-size: 11px !important;
+          color: var(--mm-text-muted) !important;
+          font-weight: 500 !important;
+        }
+        #token-runner-popup .version-info-banner .version-text .version-number {
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          color: var(--mm-text) !important;
+        }
+        #token-runner-popup .version-info-banner .status-badge {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+          font-size: 11.5px !important;
+          font-weight: 600 !important;
+          padding: 4px 10px !important;
+          border-radius: 999px !important;
+          background: rgba(36, 138, 61, 0.12) !important;
+          color: var(--mm-success) !important;
+          border: 1px solid rgba(36, 138, 61, 0.22) !important;
         }
         #token-runner-popup .token-info-section {
           background: var(--mm-surface) !important;
@@ -471,6 +704,33 @@
           justify-content: space-between !important;
           gap: 12px !important;
           padding: 12px 14px !important;
+        }
+        #token-runner-popup #student-data-tab .control-card,
+        #token-runner-popup #student-data-tab .results-card,
+        #token-runner-popup #student-data-tab .student-list-card {
+          background: var(--mm-surface) !important;
+          color: var(--mm-text) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 8px !important;
+          padding: 14px 16px !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          box-shadow: none !important;
+        }
+        #token-runner-popup #student-data-tab .student-item-card {
+          background: var(--mm-surface-secondary) !important;
+          color: var(--mm-text) !important;
+          border: 1px solid var(--mm-border) !important;
+          border-radius: 6px !important;
+          padding: 10px 12px !important;
+          margin-bottom: 8px !important;
+          display: block !important;
+          box-shadow: none !important;
+          transition: background 0.15s ease, border-color 0.15s ease !important;
+        }
+        #token-runner-popup #student-data-tab .student-item-card:hover {
+          background: var(--mm-hover-bg) !important;
+          border-color: var(--mm-border-strong) !important;
         }
         #token-runner-popup table {
           width: 100% !important;
