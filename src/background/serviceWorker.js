@@ -233,7 +233,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       chrome.scripting.executeScript({
         target: { tabId },
         func: () => {
-          document.querySelectorAll('[id*="quiz"][style*="position: fixed"], [id*="quiz"][style*="position:fixed"], .quiz-popup, #quiz-popup, #quiz-status-popup').forEach(el => el.remove());
+          const pc = document.getElementById('popup-content'); if (pc) { (pc.parentElement || pc).remove(); }
         }
       }).catch(() => {});
     }
